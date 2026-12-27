@@ -78,6 +78,7 @@ import type {
   ChordEvent,
   FrettedInstrumentRef,
   KeySignature,
+  RepeatMarker,
   TabDocument,
   TempoEvent,
   TextSection,
@@ -128,6 +129,11 @@ export interface BuildDocumentParams {
    *  UNPOSITIONED. Empty/absent → the document field stays absent
    *  (03 optional shape). */
   readonly texts?: readonly TextSection[];
+  /** Repeat markers derived from imported 0xb7 components
+   *  (repeat-derive.ts — the conservative owner-verified rule).
+   *  Empty/absent → the document field stays absent (03 optional
+   *  shape). */
+  readonly repeats?: readonly RepeatMarker[];
   readonly tracks: readonly DecodedTrack[];
 }
 
@@ -389,6 +395,9 @@ export function buildDocument(params: BuildDocumentParams): BuiltDocument {
       : {}),
     ...(params.texts !== undefined && params.texts.length > 0
       ? { texts: params.texts }
+      : {}),
+    ...(params.repeats !== undefined && params.repeats.length > 0
+      ? { repeats: params.repeats }
       : {}),
     tracks,
   };

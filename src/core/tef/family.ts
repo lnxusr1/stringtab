@@ -18,6 +18,10 @@
 import { parseFamilyA } from './v3';
 import { parseFamilyB } from './v2';
 import { buildDocument } from './document-builder';
+import {
+  deriveRepeatMarkers,
+  repeatComponentsFromExtras,
+} from './repeat-derive';
 import { ExtrasCollector } from './extras';
 import { decodeTefString } from './encoding';
 import { TefFormatError, type TefImportResult } from './types';
@@ -96,6 +100,13 @@ export function parseTef(bytes: Uint8Array): TefImportResult {
   if (family === 'A') {
     const magic = readAsciiAt(bytes, MAGIC_OFFSET, 4);
     const parsed = parseFamilyA(bytes, extras);
+    const extraEntries = extras.finish();
+    // 0xb7 repeat derivation (repeat-derive.ts — conservative rule,
+    // owner-verified 2026-12-27). The components stay in the bag
+    // either way: lossless carry, byte-exact re-emission on export.
+    const derivedRepeats = deriveRepeatMarkers(
+      repeatComponentsFromExtras(extraEntries),
+    );
     const built = buildDocument({
       tempo: parsed.tempo,
       timeSignatures: parsed.timeSignatures,
@@ -107,6 +118,7 @@ export function parseTef(bytes: Uint8Array): TefImportResult {
         ? { chordDefinitions: parsed.chordDefinitions }
         : {}),
       ...(parsed.texts !== undefined ? { texts: parsed.texts } : {}),
+      ...(derivedRepeats !== null ? { repeats: derivedRepeats } : {}),
       tracks: parsed.tracks,
     });
     return {
@@ -129,7 +141,7 @@ export function parseTef(bytes: Uint8Array): TefImportResult {
         initialBpm: parsed.metadata.initialBpm,
         encoding: parsed.metadata.usedUtf8 ? 'utf-8' : 'latin-1',
       },
-      extras: extras.finish(),
+      extras: extraEntries,
       warnings: [...parsed.warnings, ...built.warnings],
     };
   }

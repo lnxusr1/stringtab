@@ -60,3 +60,7 @@ specs/fixtures/tef-samples/probe-output/
 # smtp-harness generated certificate material (dev tooling)
 tools/server/smtp-harness/*.pem
 tools/server/smtp-harness/*.srl
+
+# Copyrighted notation reference (the alices_waltz.tef repeat structure
+# screenshot) — local-only testing material, never published.
+specs/screenshots/repeats_imports.png

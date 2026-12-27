@@ -18,6 +18,7 @@
  * chord population references UNNAMED defs and rides the carry path.
  */
 
+import { execFileSync } from 'node:child_process';
 import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
@@ -428,6 +429,20 @@ function countNotes(document: {
   );
 }
 
+/** git check-ignore -q: exit 0 = the path is ignored, nonzero = not.
+ *  The inventory filter's authority — gitignore semantics, so no
+ *  fixture metadata ever leaks into this committed test. */
+function isGitIgnored(repoRelativePath: string): boolean {
+  try {
+    execFileSync('git', ['check-ignore', '-q', repoRelativePath], {
+      stdio: 'ignore',
+    });
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 describe('corpus sweep', () => {
   it('the corpus directory holds exactly the pinned files', () => {
     const topLevel = readdirSync(CORPUS)
@@ -437,7 +452,19 @@ describe('corpus sweep', () => {
       .filter((f) => f.endsWith('.tef'))
       .map((f) => `synthetic/${f}`)
       .sort();
-    const all = [...topLevel, ...synthetic].sort();
+    // Local-only references the repo's own ignore policy excludes AND
+    // no pin covers (e.g. alices_waltz.tef — copyrighted owner
+    // reference material) are not pins and not stray files:
+    // git check-ignore is the authoritative filter, so no fixture
+    // metadata leaks into this committed test. Ignored-but-pinned
+    // fixtures (the third-party corpus) stay in the comparison.
+    const all = [...topLevel, ...synthetic]
+      .filter(
+        (f) =>
+          PINS[f] !== undefined ||
+          !isGitIgnored(join('specs/fixtures/tef-samples', f)),
+      )
+      .sort();
     // Two-tier corpus (testCorpus.ts): a fresh clone holds only the
     // published fixtures, the owner's machine the full corpus. Either
     // way: every file on disk is pinned, and every pin whose file is on
