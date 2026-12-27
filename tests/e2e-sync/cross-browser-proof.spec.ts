@@ -31,6 +31,7 @@ import {
   uniqueUsername,
   waitFor,
   waitForOutboxCount,
+  createFirstSongViaLibrary,
 } from './helpers';
 
 test('cross-browser: register on A + create; log in on B — present, editable, changes propagate back', async ({
@@ -45,13 +46,12 @@ test('cross-browser: register on A + create; log in on B — present, editable, 
   await registerAndVerify(contextA.request, username);
   await login(contextA.request, username);
   await pageA.goto(`${BASE_URL}/`);
-  await expect(pageA.locator('[data-testid="editor-shell"]')).toBeVisible();
-  await expectSyncStatus(pageA, /Synced/);
+  // Fresh account → library landing → the CTA creates the song; the
+  // post-drain Synced assertion is the sync proof.
+  await createFirstSongViaLibrary(pageA);
 
-  // --- A creates a song (real New Song action) and edits it (130),
-  // syncing both through the outbox.
+  // --- A edits the song (130), syncing it through the outbox.
   pageA.on('dialog', (dialog) => void dialog.accept());
-  await pageA.locator('[data-testid="new-song"]').click();
   await waitForOutboxCount(pageA, 1);
   await triggerDrain(pageA);
   await expectSyncStatus(pageA, /Synced/);
@@ -71,7 +71,8 @@ test('cross-browser: register on A + create; log in on B — present, editable, 
   const pageB = await contextB.newPage();
   await login(contextB.request, username);
   await pageB.goto(`${BASE_URL}/`);
-  await expectSyncStatus(pageB, /Synced/);
+  // B lands on the library (fresh cache); the SONG PRESENT cache
+  // wait below is the sync proof.
 
   // SONG PRESENT: B's first login has no marker → full fetch → the
   // song lands in B's device cache with A's edit. POLLED, not one-shot
@@ -91,7 +92,10 @@ test('cross-browser: register on A + create; log in on B — present, editable, 
   // EDITABLE: open it in B's editor (the working-song pointer seam —
   // the P2.9 library UI will own song opening; helpers.ts) and edit.
   await setCurrentSongPointer(pageB, songId as string);
-  await pageB.reload();
+  // Fresh load with an EMPTY hash: the landing URL is #library, and a
+  // reload re-resolves the guard against that explicit route — the
+  // editor default only resolves from the root.
+  await pageB.goto(`${BASE_URL}/`);
   await expect(pageB.locator('[data-testid="editor-shell"]')).toBeVisible();
   await expect(pageB.locator('[data-testid="tempo-value"]')).toHaveText(
     '130 BPM',

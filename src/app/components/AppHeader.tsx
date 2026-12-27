@@ -138,8 +138,8 @@ export function AppHeader({ pdfExport }: AppHeaderProps) {
       documentHasNotes(document) &&
       !window.confirm(
         'Replace the current song with a new empty one? ' +
-          'P1 has no song library yet, so the current song ' +
-          'cannot be reopened from the app afterwards.',
+          'Created songs stay in your library — this replaces ' +
+          'only the song open in the editor.',
       )
     ) {
       return;

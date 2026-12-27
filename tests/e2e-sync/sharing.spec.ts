@@ -36,7 +36,6 @@ import {
 import {
   BASE_URL,
   apiCreateSong,
-  expectSyncStatus,
   login,
   registerAndVerify,
   setCurrentSongPointer,
@@ -341,8 +340,8 @@ test('share-to-user: UI grant listed + revoked; grantee read-only; non-grantees 
   // library UI owns song opening; helpers document the pattern).
   const ownerPage = await ownerContext.newPage();
   await ownerPage.goto(`${BASE_URL}/`);
-  await expect(ownerPage.locator('[data-testid="editor-shell"]')).toBeVisible();
-  await expectSyncStatus(ownerPage, /Synced/);
+  // Fresh cache → library landing; the cache wait below is the sync proof.
+  await expect(ownerPage.locator('[data-testid="library-view"]')).toBeVisible();
   // Polled, not one-shot (P3.8 triage — the seed-song fallback race):
   // the pointer seam hydrates from the device cache, and "Synced" can
   // render before the boot full-fetch has written the record — the
@@ -350,7 +349,10 @@ test('share-to-user: UI grant listed + revoked; grantee read-only; non-grantees 
   // one in the full-suite context.
   await waitForSongInCache(ownerPage, song.id);
   await setCurrentSongPointer(ownerPage, song.id);
-  await ownerPage.reload();
+  // Fresh load with an EMPTY hash: the landing URL is #library, and a
+  // reload re-resolves the guard against that explicit route — the
+  // editor default only resolves from the root.
+  await ownerPage.goto(`${BASE_URL}/`);
   await expect(ownerPage.locator('[data-testid="editor-shell"]')).toBeVisible();
   await expect(ownerPage.locator('[data-testid="song-title"]')).toHaveText(
     'Grant Flow Proof',
@@ -619,13 +621,16 @@ test('download toggles: account-wide + per-song override; owner unaffected', asy
   // owner opens the working song and downloads it with the toggles
   // OFF: the download event fires.
   await ownerPage.goto(`${BASE_URL}/`);
-  await expect(ownerPage.locator('[data-testid="editor-shell"]')).toBeVisible();
-  await expectSyncStatus(ownerPage, /Synced/);
+  // Fresh cache → library landing; the cache wait below is the sync proof.
+  await expect(ownerPage.locator('[data-testid="library-view"]')).toBeVisible();
   // Polled, not one-shot (P3.8 triage — the seed-song fallback race,
   // same family as the grant-flow test above).
   await waitForSongInCache(ownerPage, song.id);
   await setCurrentSongPointer(ownerPage, song.id);
-  await ownerPage.reload();
+  // Fresh load with an EMPTY hash: the landing URL is #library, and a
+  // reload re-resolves the guard against that explicit route — the
+  // editor default only resolves from the root.
+  await ownerPage.goto(`${BASE_URL}/`);
   await expect(ownerPage.locator('[data-testid="song-title"]')).toHaveText(
     'Download Toggle Proof',
   );

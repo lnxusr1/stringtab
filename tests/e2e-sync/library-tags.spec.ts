@@ -63,7 +63,8 @@ async function setupLibraryPage(browser: Browser): Promise<Setup> {
   await registerAndVerify(context.request, username);
   await login(context.request, username);
   await page.goto('http://127.0.0.1:8788/');
-  await expect(page.locator('[data-testid="editor-shell"]')).toBeVisible();
+  // Fresh account → library landing — the suite's subject.
+  await expect(page.locator('[data-testid="library-view"]')).toBeVisible();
   return { page, username };
 }
 

@@ -56,7 +56,6 @@ import {
   registerAndVerify,
   triggerDrain,
   uniqueUsername,
-  expectSyncStatus,
 } from './helpers';
 import { buildSeededDocument } from '../e2e/seed-songs';
 import { layoutTrack } from '../../src/core/layout/layoutTrack';
@@ -131,8 +130,8 @@ async function setupFlyoutLibrary(
   await registerAndVerify(context.request, username);
   await login(context.request, username);
   await page.goto(`${BASE_URL}/`);
-  await expect(page.locator('[data-testid="editor-shell"]')).toBeVisible();
-  await expectSyncStatus(page, /Synced/);
+  // Fresh account → library landing — the flyout's home surface.
+  await expect(page.locator('[data-testid="library-view"]')).toBeVisible();
   // Seed the song server-side; the client learns it through the
   // sync layer's pull (the second-device path — library.spec.ts).
   // Fresh id per test (the module doc: the id gate is global).
@@ -143,7 +142,8 @@ async function setupFlyoutLibrary(
     document: buildSeededDocument(FLYOUT_SONG.measureCount),
   });
   await triggerDrain(page);
-  await expectSyncStatus(page, /Synced/);
+  // No sync-status assertion here: that chrome is the EDITOR's — the
+  // flyout's home surface is the library (the row wait settles).
   await page.evaluate(() => {
     window.location.hash = '#/library';
   });

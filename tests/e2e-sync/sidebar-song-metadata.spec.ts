@@ -56,7 +56,9 @@ async function setupLibraryPage(browser: Browser): Promise<Setup> {
   await registerAndVerify(context.request, username);
   await login(context.request, username);
   await page.goto(`${BASE_URL}/`);
-  await expect(page.locator('[data-testid="editor-shell"]')).toBeVisible();
+  // Fresh account → library landing; the suite opens a song as the
+  // working song itself (openSongAsWorking).
+  await expect(page.locator('[data-testid="library-view"]')).toBeVisible();
   return { page, username };
 }
 

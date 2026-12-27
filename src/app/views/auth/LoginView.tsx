@@ -22,7 +22,6 @@ import {
   AuthLayout,
   AuthLink,
   FormError,
-  FormNotice,
   PasswordField,
   SubmitButton,
   TextField,
@@ -150,9 +149,18 @@ export function LoginView() {
         {error !== null && <FormError message={error} />}
         {errorCode === 'email_unverified' && resend !== null && (
           <div class="auth-resend-box" data-testid="resend-verification-box">
-            <p class="auth-resend-copy">
-              Your email address is not verified yet. Send a new verification
-              link?
+            {/* Single status slot: the re-send response replaces the
+                prompt copy — never a second stacked message. */}
+            <p
+              class="auth-resend-copy"
+              data-testid={
+                resend.notice !== null
+                  ? 'resend-verification-notice'
+                  : undefined
+              }
+            >
+              {resend.notice ??
+                'Your email address is not verified yet. Send a new verification link?'}
             </p>
             <TextField
               label="Email"
@@ -166,12 +174,6 @@ export function LoginView() {
               }
               testId="auth-input-resend-email"
             />
-            {resend.notice !== null && (
-              <FormNotice
-                message={resend.notice}
-                testId="resend-verification-notice"
-              />
-            )}
             {resend.error !== null && <FormError message={resend.error} />}
             <button
               type="button"

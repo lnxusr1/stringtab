@@ -11,20 +11,30 @@ use StringTab\Server\Mailer;
  * Mail link shapes (post-v0.3.0 owner fix): BOTH transactional links
  * are SPA landing routes (#/verify?token= / #/reset?token=) so a browser
  * click lands on the friendly view instead of raw API JSON. The bodies
- * are built in AuthMailer and delivered unchanged by BOTH transports
- * (LogMailer / SmtpMailer) — these tests pin the shapes both transports
- * produce, plus the LogMailer capture line the test tooling greps.
+ * are built in AuthMailer: the USER-FACING body is plain-text prose for
+ * a real recipient, and the LOG CAPTURE keeps the one-line marker shape
+ * the test tooling greps. These tests pin both representations (and
+ * subject), plus the LogMailer capture line.
  */
 
 /** Capturing Mailer (the Mailer contract — test seam, no sockets). */
 final class CapturingMailer implements Mailer
 {
-    /** @var list<array{to: string, subject: string, body: string}> */
+    /** @var list<array{to: string, subject: string, body: string, logCapture: string}> */
     public array $sent = [];
 
-    public function send(string $to, string $subject, string $body): void
-    {
-        $this->sent[] = ['to' => $to, 'subject' => $subject, 'body' => $body];
+    public function send(
+        string $to,
+        string $subject,
+        string $body,
+        string $logCapture,
+    ): void {
+        $this->sent[] = [
+            'to' => $to,
+            'subject' => $subject,
+            'body' => $body,
+            'logCapture' => $logCapture,
+        ];
     }
 }
 
@@ -60,17 +70,31 @@ test('test_auth_mailer_verification_link_is_the_spa_landing_route', static funct
     $rawToken = str_repeat('ab', 32);
 
     // WHEN a verification mail goes out,
-    // THEN the body carries the #/verify?token= landing link (the old
-    // shape pointed at the raw API endpoint — a browser click showed
-    // bare JSON) and the parsers' 'verify-link' + 'token=<hex>' markers
-    // still hold:
+    // THEN the USER-FACING body is plain-text prose carrying the
+    // #/verify?token= landing link on its own line (the old shape was
+    // the bare 'verify-link:' marker line — fine for the parsers, not
+    // for a real recipient), and the LOG CAPTURE keeps the parsers'
+    // 'verify-link' + 'token=<hex>' marker contract:
     $authMailer->sendVerification('someone@example.com', $rawToken);
+
+    $expectedBody =
+        "Hi,\n\n"
+        . "Welcome to StringTab! Please confirm your email address by opening the link below:\n\n"
+        . "http://localhost:8791/#/verify?token=$rawToken\n\n"
+        . "The link works once and expires in 48 hours.\n\n"
+        . "If you didn't create a StringTab account, you can safely ignore this email.\n\n"
+        . "— The StringTab team";
 
     Assert::eq(1, count($mailer->sent), 'exactly one message sent');
     Assert::eq(
-        "verify-link: http://localhost:8791/#/verify?token=$rawToken (single use, TTL 48h)",
+        $expectedBody,
         $mailer->sent[0]['body'],
-        'verification body shape (SPA landing route, derived APP_URL)',
+        'verification body shape (user-facing prose, SPA landing route, derived APP_URL)',
+    );
+    Assert::eq(
+        "verify-link: http://localhost:8791/#/verify?token=$rawToken (single use, TTL 48h)",
+        $mailer->sent[0]['logCapture'],
+        'log capture shape (the parsers\' contract line)',
     );
     Assert::eq(
         'Verify your StringTab account',
@@ -88,16 +112,30 @@ test('test_auth_mailer_reset_link_is_the_spa_landing_route', static function ():
     $rawToken = str_repeat('cd', 32);
 
     // WHEN a password-reset mail goes out,
-    // THEN the body carries the #/reset?token= landing link (the old
-    // shape had NO url at all — just the bare token + a POST
-    // description the user was expected to act on manually):
+    // THEN the USER-FACING body is plain-text prose carrying the
+    // #/reset?token= landing link (the old shape had NO url at all —
+    // just the bare token + a POST description the user was expected
+    // to act on manually), and the LOG CAPTURE keeps the marker shape:
     $authMailer->sendPasswordReset('someone@example.com', $rawToken);
+
+    $expectedBody =
+        "Hi,\n\n"
+        . "We received a request to reset your StringTab password. Open the link below to choose a new password:\n\n"
+        . "https://tabs.example.com/#/reset?token=$rawToken\n\n"
+        . "The link works once and expires in 60 minutes.\n\n"
+        . "If you didn't request a password reset, you can safely ignore this email — your password will not change.\n\n"
+        . "— The StringTab team";
 
     Assert::eq(1, count($mailer->sent), 'exactly one message sent');
     Assert::eq(
-        "reset-link: https://tabs.example.com/#/reset?token=$rawToken (single use, TTL 60min)",
+        $expectedBody,
         $mailer->sent[0]['body'],
-        'reset body shape (SPA landing route, explicit APP_URL)',
+        'reset body shape (user-facing prose, SPA landing route, explicit APP_URL)',
+    );
+    Assert::eq(
+        "reset-link: https://tabs.example.com/#/reset?token=$rawToken (single use, TTL 60min)",
+        $mailer->sent[0]['logCapture'],
+        'log capture shape (the parsers\' contract line)',
     );
     Assert::eq(
         'Reset your StringTab password',

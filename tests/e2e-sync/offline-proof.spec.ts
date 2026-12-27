@@ -30,6 +30,7 @@ import {
   uniqueUsername,
   waitFor,
   waitForOutboxCount,
+  createFirstSongViaLibrary,
 } from './helpers';
 
 test('offline edit + create survive reload and reconnect, draining without loss', async ({
@@ -46,19 +47,17 @@ test('offline edit + create survive reload and reconnect, draining without loss'
     await registerAndVerify(context.request, username);
     await login(context.request, username);
     await page.goto(`${BASE_URL}/`);
-    await expect(page.locator('[data-testid="editor-shell"]')).toBeVisible();
+    // Fresh account → library landing → the empty-state CTA creates
+    // song #1 (no swap guard on this path — the seed never fronts a
+    // signed-in session).
+    await createFirstSongViaLibrary(page);
+
+    await waitForOutboxCount(page, 1); // the create entry commits
+    await triggerDrain(page); // push it
     await expectSyncStatus(page, /Synced/);
     // FR-12.2.2 affordance per phase: the dot CLASS pins the state,
     // not just the text (every phase below carries the pair).
     await expectSyncDotState(page, 'synced');
-
-    // --- Create song #1 through the real New Song action (the
-    // confirm-on-swap guard fires: the seed carries notes).
-    page.on('dialog', (dialog) => void dialog.accept());
-    await page.locator('[data-testid="new-song"]').click();
-    await waitForOutboxCount(page, 1); // the create entry commits
-    await triggerDrain(page); // push it
-    await expectSyncStatus(page, /Synced/);
     const song1Id = await readCurrentSongPointer(page);
     expect(song1Id).not.toBeNull();
     await waitFor(

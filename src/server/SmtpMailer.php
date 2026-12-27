@@ -45,8 +45,15 @@ final class SmtpMailer implements Mailer
     ) {
     }
 
-    public function send(string $to, string $subject, string $body): void
+    public function send(
+        string $to,
+        string $subject,
+        string $body,
+        string $logCapture,
+    ): void
     {
+        // $logCapture is the log transport's contract line — the smtp
+        // transport delivers $body (the user-facing message) instead.
         $socket = $this->connect();
         try {
             $this->expect($socket, [220], 'SMTP greeting');

@@ -112,11 +112,11 @@ export function RegisterView() {
 
   const passwordHint =
     password.length > 0 && password.length < MIN_PASSWORD_LENGTH
-      ? `At least ${MIN_PASSWORD_LENGTH} characters (FR-1.1.7) — ${password.length}/${MIN_PASSWORD_LENGTH}.`
+      ? `At least ${MIN_PASSWORD_LENGTH} characters — ${password.length}/${MIN_PASSWORD_LENGTH}.`
       : password.length >= MIN_PASSWORD_LENGTH &&
           passwordExceedsTruncationHorizon(password)
         ? 'Long enough. Heads-up: hashing truncates past 72 bytes — extra length adds no strength.'
-        : `At least ${MIN_PASSWORD_LENGTH} characters, no composition rules (FR-1.1.7).`;
+        : `At least ${MIN_PASSWORD_LENGTH} characters, no composition rules.`;
 
   const submit = async (event: Event): Promise<void> => {
     event.preventDefault();
@@ -184,29 +184,30 @@ export function RegisterView() {
     return (
       <AuthLayout title="Check your email" testId="register-verify-page">
         <div
+          class="auth-stack"
           data-testid={
             phase === 'send-failed'
               ? 'register-send-failed'
               : 'register-verify-pending'
           }
         >
-          {phase === 'send-failed' ? (
-            <FormNotice message="Your account was created, but the verification email could not be delivered. Use the re-send below — the account is waiting, not lost." />
-          ) : (
-            <FormNotice
-              message={`We sent a verification link to ${email}. Click it to activate your account, then sign in.`}
-            />
-          )}
+          {/* Single status slot: the re-send response REPLACES the
+              initial notice — never a second stacked message. */}
+          <FormNotice
+            message={
+              resendNotice ??
+              (phase === 'send-failed'
+                ? 'Your account was created, but the verification email could not be delivered. Use the re-send below — the account is waiting, not lost.'
+                : `We sent a verification link to ${email}. Click it to activate your account, then sign in.`)
+            }
+            testId={
+              resendNotice !== null ? 'resend-verification-notice' : undefined
+            }
+          />
           <p class="auth-resend-copy">
             Didn't get it? (Re-sending is safe either way — the response never
             reveals whether the address is registered.)
           </p>
-          {resendNotice !== null && (
-            <FormNotice
-              message={resendNotice}
-              testId="resend-verification-notice"
-            />
-          )}
           {resendError !== null && <FormError message={resendError} />}
           <button
             type="button"

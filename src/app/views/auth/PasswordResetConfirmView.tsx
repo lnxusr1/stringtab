@@ -56,11 +56,11 @@ export function PasswordResetConfirmView({ token }: { token: string | null }) {
 
   const passwordHint =
     password.length > 0 && password.length < MIN_PASSWORD_LENGTH
-      ? `At least ${MIN_PASSWORD_LENGTH} characters (FR-1.1.7) — ${password.length}/${MIN_PASSWORD_LENGTH}.`
+      ? `At least ${MIN_PASSWORD_LENGTH} characters — ${password.length}/${MIN_PASSWORD_LENGTH}.`
       : password.length >= MIN_PASSWORD_LENGTH &&
           passwordExceedsTruncationHorizon(password)
         ? 'Long enough. Heads-up: hashing truncates past 72 bytes — extra length adds no strength.'
-        : `At least ${MIN_PASSWORD_LENGTH} characters, no composition rules (FR-1.1.7).`;
+        : `At least ${MIN_PASSWORD_LENGTH} characters, no composition rules.`;
 
   const submit = async (event: Event): Promise<void> => {
     event.preventDefault();
@@ -119,7 +119,7 @@ export function PasswordResetConfirmView({ token }: { token: string | null }) {
           }
         />
         <p class="auth-resend-copy">
-          Request a new link to try again (FR-1.1.6).
+          Request a new link to try again.
         </p>
         <p class="auth-links">
           <AuthLink href="#/reset" testId="goto-reset-request">

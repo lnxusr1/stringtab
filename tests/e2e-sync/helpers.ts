@@ -370,6 +370,16 @@ export async function triggerDrain(page: Page): Promise<void> {
   });
 }
 
+/** Library-surface settle point: the appbar pill goes idle — queue
+ * empty and no drain running. The editor's sync-status text surface is
+ * not mounted on #/library, so landing-surface tests settle on the
+ * pill instead of expectSyncStatus. */
+export async function expectQueueDrained(page: Page): Promise<void> {
+  await expect(
+    page.locator('[data-testid="library-sync-pill"]'),
+  ).toHaveClass(/library-sync-pill-idle/);
+}
+
 /**
  * Pairs context.setOffline with the navigator.onLine flip + event a
  * REAL disconnect produces (Playwright's emulation provides neither
@@ -606,4 +616,13 @@ export async function waitForSongInCache(
     `song ${songId} should land in the device cache (boot full-fetch)`,
   ).toBeTruthy();
   return record as CachedSongView;
+}
+
+/** A fresh account (no working song yet) lands on the LIBRARY — the
+ *  empty-state New Song CTA is the creation path into the editor.
+ *  Asserts the landing, takes the CTA, and confirms the editor. */
+export async function createFirstSongViaLibrary(page: Page): Promise<void> {
+  await expect(page.locator('[data-testid="library-view"]')).toBeVisible();
+  await page.locator('[data-testid="library-empty-new-song"]').click();
+  await expect(page.locator('[data-testid="editor-shell"]')).toBeVisible();
 }

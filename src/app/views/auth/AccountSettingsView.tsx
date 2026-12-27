@@ -146,11 +146,11 @@ export function AccountSettingsView({ account }: { account: PublicAccount }) {
       : null;
   const newPasswordHint =
     newPassword.length > 0 && newPassword.length < MIN_PASSWORD_LENGTH
-      ? `At least ${MIN_PASSWORD_LENGTH} characters (FR-1.1.7) — ${newPassword.length}/${MIN_PASSWORD_LENGTH}.`
+      ? `At least ${MIN_PASSWORD_LENGTH} characters — ${newPassword.length}/${MIN_PASSWORD_LENGTH}.`
       : newPassword.length >= MIN_PASSWORD_LENGTH &&
           passwordExceedsTruncationHorizon(newPassword)
         ? 'Long enough. Heads-up: hashing truncates past 72 bytes — extra length adds no strength.'
-        : `At least ${MIN_PASSWORD_LENGTH} characters, no composition rules (FR-1.1.7).`;
+        : `At least ${MIN_PASSWORD_LENGTH} characters, no composition rules.`;
 
   const changePassword = async (event: Event): Promise<void> => {
     event.preventDefault();

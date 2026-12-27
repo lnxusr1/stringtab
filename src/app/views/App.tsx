@@ -40,8 +40,12 @@
  *  guard never renders a view it is about to replace):
  *    booting       → boot screen (the probe is one unthrottled GET;
  *                    the shell never blocks on the network beyond it).
- *    signed-in     → editor (default); #login/#register collapse to
- *                    the editor; #account and #library show.
+ *    signed-in     → editor with a real working song; a fresh account
+ *                    (working song = the P1.10 seed, which the library
+ *                    list filters out) lands on #library — the
+ *                    empty-state New Song CTA is the creation path;
+ *                    #login/#register collapse to that same default;
+ *                    #account and #library show.
  *    expired-local → sync state 'error' (SY-7: session died mid-
  *                    offline-session): the editor stays (cached
  *                    content + preserved outbox) and the auth routes
@@ -87,6 +91,8 @@ import { LibraryView } from './LibraryView';
 import { LearnView } from './LearnView';
 import { parseSharePathname } from './sharePath';
 import { parseAppHash, type AppRoute } from './appHash';
+import { useEditorStore } from '../state/useEditorStore';
+import { SEED_SONG_ID } from '../state/seedEditorSong';
 
 const DEV_DEMO_HASH = '#render-demo';
 const VALIDATION_SONGS_HASH = '#validation-songs';
@@ -157,10 +163,17 @@ function loadRouteComponent(route: DevRoute): Promise<ComponentType> {
   return promise;
 }
 
-/** The guard, as a pure resolution (phase × route). */
+/** The signed-in default landing when the working song is the P1.10
+ *  seed (a fresh account): the library — the seed is filtered out of
+ *  the library list, so the empty-state New Song CTA is the honest
+ *  creation path. The seed never fronts a real session. */
+const LIBRARY_ROUTE: AppRoute = { name: 'library' };
+
+/** The guard, as a pure resolution (phase × route × working song). */
 function resolveView(
   phase: SessionPhase,
   route: AppRoute | null,
+  hasRealSong: boolean,
 ): ResolvedView {
   if (phase === 'booting') {
     return { kind: 'boot' };
@@ -171,12 +184,18 @@ function resolveView(
     return { kind: 'view', route };
   }
   if (phase === 'signed-in') {
-    // Already signed in: the auth entry points collapse to the
-    // editor; settings + library stay reachable.
-    return route !== null &&
+    // Already signed in: settings + library stay reachable; the auth
+    // entry points collapse to the default landing — the editor with
+    // a real working song, the library without one.
+    if (
+      route !== null &&
       (route.name === 'account' || route.name === 'library')
-      ? { kind: 'view', route }
-      : { kind: 'editor' };
+    ) {
+      return { kind: 'view', route };
+    }
+    return hasRealSong
+      ? { kind: 'editor' }
+      : { kind: 'view', route: LIBRARY_ROUTE };
   }
   if (phase === 'expired-local') {
     if (route === null) {
@@ -301,7 +320,15 @@ export function App() {
             ? 'anonymous'
             : 'local-only';
   const route = parseAppHash(hash);
-  const resolved = resolveView(phase, route);
+  // The signed-in default landing keys off the working song: the P1.10
+  // seed (a fresh account) means the library, not the editor. The
+  // SUBSCRIPTION matters: hydrateWorkingSong resolves asynchronously
+  // after the boot probe, so songId flips seed→real mid-boot — a
+  // getState() read would resolve the guard against the seed and
+  // never re-render when the real song lands.
+  const songId = useEditorStore((s) => s.songId);
+  const hasRealSong = songId !== SEED_SONG_ID;
+  const resolved = resolveView(phase, route, hasRealSong);
   const targetHash = targetHashFor(resolved, route);
 
   // Keep the URL honest when the guard resolves somewhere else

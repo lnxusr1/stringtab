@@ -24,7 +24,6 @@ import { createWriteStream, type WriteStream } from 'node:fs';
 import {
   apiCreateSong,
   apiSongs,
-  expectSyncStatus,
   login,
   registerAndVerify,
   triggerDrain,
@@ -138,8 +137,9 @@ test('create at the cap surfaces the "library full" error state (FR-1.2.6)', asy
     await registerAndVerify(context.request, username, CAP_BASE);
     await login(context.request, username, CAP_BASE);
     await page.goto(`${CAP_BASE}/`);
-    await expect(page.locator('[data-testid="editor-shell"]')).toBeVisible();
-    await expectSyncStatus(page, /Synced/);
+    // Fresh account → library landing (the cap loop creates via API;
+    // the final create-at-cap rides the library toolbar).
+    await expect(page.locator('[data-testid="library-view"]')).toBeVisible();
 
     // --- Fill the account to the cap (server-side, via the API).
     for (let i = 0; i < CAP; i += 1) {

@@ -14,7 +14,24 @@ namespace StringTab\Server;
 interface Mailer
 {
     /**
+     * Deliver one transactional message.
+     *
+     * @param string $body       The USER-FACING body — sent verbatim on
+     *                           the smtp transport. Multi-line plain
+     *                           text is fine (SmtpMailer splits/CRLFs).
+     * @param string $logCapture The log transport's capture — ONE line
+     *                           the test tooling greps (the
+     *                           'verify-link'/'reset-link' +
+     *                           token=<hex> markers). Kept separate
+     *                           from $body so the user-facing copy can
+     *                           stay human without dragging the parsers
+     *                           along.
      * @throws MailDeliveryException when the message could not be delivered
      */
-    public function send(string $to, string $subject, string $body): void;
+    public function send(
+        string $to,
+        string $subject,
+        string $body,
+        string $logCapture,
+    ): void;
 }

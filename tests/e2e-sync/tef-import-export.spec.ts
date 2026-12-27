@@ -28,6 +28,7 @@ import type { TabDocument } from '../../src/core/model/types';
 import {
   BASE_URL,
   apiSongs,
+  createFirstSongViaLibrary,
   expectSyncStatus,
   login,
   registerAndVerify,
@@ -59,8 +60,8 @@ async function setupTefPage(browser: Browser): Promise<Setup> {
   await registerAndVerify(context.request, username);
   await login(context.request, username);
   await page.goto(`${BASE_URL}/`);
-  await expect(page.locator('[data-testid="editor-shell"]')).toBeVisible();
-  await expectSyncStatus(page, /Synced/);
+  // Fresh account → library landing (goToLibrary below is a no-op).
+  await expect(page.locator('[data-testid="library-view"]')).toBeVisible();
   return { page, username };
 }
 
@@ -735,8 +736,11 @@ test('header Download failure: the editor route carries the tefIo.error line (P2
   await registerAndVerify(context.request, username);
   await login(context.request, username);
   await page.goto(`${BASE_URL}/`);
-  await expect(page.locator('[data-testid="editor-shell"]')).toBeVisible();
-  await expectSyncStatus(page, /Synced/);
+  // Fresh account → library landing.
+  await expect(page.locator('[data-testid="library-view"]')).toBeVisible();
+  // The editor route is the subject (the tefIo.error line rides it):
+  // fresh account → library landing → the CTA into the editor.
+  await createFirstSongViaLibrary(page);
 
   // WHEN the header Download action fails (owner flyout lane: the
   // .tef testid moved onto the FLYOUT ROW — open the trigger first):

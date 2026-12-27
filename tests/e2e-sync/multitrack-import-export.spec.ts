@@ -66,8 +66,8 @@ async function setupTefPage(browser: Browser): Promise<Setup> {
   await registerAndVerify(context.request, username);
   await login(context.request, username);
   await page.goto(`${BASE_URL}/`);
-  await expect(page.locator('[data-testid="editor-shell"]')).toBeVisible();
-  await expectSyncStatus(page, /Synced/);
+  // Fresh account → library landing (goToLibrary below is a no-op).
+  await expect(page.locator('[data-testid="library-view"]')).toBeVisible();
   return { page, username };
 }
 

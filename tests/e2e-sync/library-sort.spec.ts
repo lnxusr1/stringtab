@@ -50,7 +50,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import {
   BASE_URL,
-  expectSyncStatus,
   login,
   registerAndVerify,
   uniqueUsername,
@@ -145,8 +144,8 @@ async function openSeededLibrary(page: Page): Promise<void> {
   await registerAndVerify(page.context().request, username);
   await login(page.context().request, username);
   await page.goto(`${BASE_URL}/`);
-  await expect(page.locator('[data-testid="editor-shell"]')).toBeVisible();
-  await expectSyncStatus(page, /Synced/);
+  // Fresh account → library landing — the sort subject.
+  await expect(page.locator('[data-testid="library-view"]')).toBeVisible();
   await seedSongs(page, SEEDED_SONGS);
   await page.evaluate(() => {
     window.location.hash = '#/library';

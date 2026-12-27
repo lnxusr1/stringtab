@@ -25,15 +25,22 @@ namespace StringTab\Server;
  */
 final class LogMailer implements Mailer
 {
-    public function send(string $to, string $subject, string $body): void
+    public function send(
+        string $to,
+        string $subject,
+        string $body,
+        string $logCapture,
+    ): void
     {
         // Single line on purpose: the test suite greps the capture, and
-        // a wrapped message would split the link across lines.
+        // a wrapped message would split the link across lines. What
+        // lands here is the CAPTURE (the parsers' contract line), not
+        // the user-facing body.
         error_log(sprintf(
             '[stringtab-mail] mail(to=%s, subject=%s): %s',
             $to,
             $subject,
-            $body,
+            $logCapture,
         ));
     }
 }

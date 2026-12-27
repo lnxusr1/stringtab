@@ -25,6 +25,8 @@ import {
   apiDeleteSong,
   apiSong,
   apiSongs,
+  createFirstSongViaLibrary,
+  expectQueueDrained,
   login,
   registerAndVerify,
   setNavigatorOnline,
@@ -55,8 +57,10 @@ async function setupLibraryPage(browser: Browser): Promise<Setup> {
   await registerAndVerify(context.request, username);
   await login(context.request, username);
   await page.goto(`${BASE_URL}/`);
-  await expect(page.locator('[data-testid="editor-shell"]')).toBeVisible();
-  await expectSyncStatus(page, /Synced/);
+  // Fresh account → library landing — the suite's subject. The first
+  // sync settles via the library's own load; the editor's sync-status
+  // chrome is not on this surface.
+  await expect(page.locator('[data-testid="library-view"]')).toBeVisible();
   return { page, username };
 }
 
@@ -111,7 +115,7 @@ test('library list, search and sort (FR-1.2.1)', async ({ browser }) => {
       document: testDocument(120),
     });
     await triggerDrain(page);
-    await expectSyncStatus(page, /Synced/);
+    await expectQueueDrained(page);
 
     // --- The list shows every song with its FR-1.2.1 fields.
     await goToLibrary(page);
@@ -200,8 +204,8 @@ test('phone widths: the head control strip sorts the stacked rows (P4 owner dire
   await registerAndVerify(context.request, username);
   await login(context.request, username);
   await page.goto(`${BASE_URL}/`);
-  await expect(page.locator('[data-testid="editor-shell"]')).toBeVisible();
-  await expectSyncStatus(page, /Synced/);
+  await expect(page.locator('[data-testid="library-view"]')).toBeVisible();
+  await expectQueueDrained(page);
 
   try {
     // --- Three songs with deterministic age gaps (the 5ms creation
@@ -230,7 +234,7 @@ test('phone widths: the head control strip sorts the stacked rows (P4 owner dire
       document: testDocument(120),
     });
     await triggerDrain(page);
-    await expectSyncStatus(page, /Synced/);
+    await expectQueueDrained(page);
 
     await page.evaluate(() => {
       window.location.hash = '#/library';
@@ -343,7 +347,7 @@ test('flush-before-swap: an edit inside the debounce window survives the song sw
       document: testDocument(120),
     });
     await triggerDrain(page);
-    await expectSyncStatus(page, /Synced/);
+    await expectQueueDrained(page);
 
     // --- Open song A from the library (row action → flush-first
     // navigation → it becomes the working song).
@@ -445,7 +449,7 @@ test('rename, slug edit and the slug_taken error state (FR-1.2.2/FR-1.2.5)', asy
       document: testDocument(120),
     });
     await triggerDrain(page);
-    await expectSyncStatus(page, /Synced/);
+    await expectQueueDrained(page);
     await goToLibrary(page);
 
     // --- The settings dialog opens with the current title + the
@@ -938,7 +942,7 @@ test('duplicate: fresh id, (copy) title, server slug auto-suffix (FR-1.2.2)', as
       document: testDocument(120),
     });
     await triggerDrain(page);
-    await expectSyncStatus(page, /Synced/);
+    await expectQueueDrained(page);
     await goToLibrary(page);
 
     // --- First duplicate: "<title> (copy)", fresh id.
@@ -1024,7 +1028,7 @@ test('delete: confirm dialog gates the work; tombstone evicts from the list (FR-
       document: testDocument(120),
     });
     await triggerDrain(page);
-    await expectSyncStatus(page, /Synced/);
+    await expectQueueDrained(page);
     await goToLibrary(page);
     await expect(page.locator('[data-testid="library-list"] li')).toHaveCount(
       2,
@@ -1118,8 +1122,8 @@ test('offline library: edits queue locally and sync on reconnect (02 §PWA)', as
     await registerAndVerify(context.request, username);
     await login(context.request, username);
     await page.goto(`${BASE_URL}/`);
-    await expect(page.locator('[data-testid="editor-shell"]')).toBeVisible();
-    await expectSyncStatus(page, /Synced/);
+    await expect(page.locator('[data-testid="library-view"]')).toBeVisible();
+    await expectQueueDrained(page);
 
     const song = await apiCreateSong(context.request, {
       id: crypto.randomUUID(),
@@ -1127,13 +1131,13 @@ test('offline library: edits queue locally and sync on reconnect (02 §PWA)', as
       document: testDocument(120),
     });
     await triggerDrain(page);
-    await expectSyncStatus(page, /Synced/);
+    await expectQueueDrained(page);
 
     // --- GO OFFLINE (the honest pair: setOffline + the onLine flip
     // + event a real disconnect produces — helpers.ts).
     await context.setOffline(true);
     await setNavigatorOnline(page, false);
-    await expectSyncStatus(page, /Offline/);
+    await expect(page.locator('[data-testid="library-offline-note"]')).toBeVisible();
 
     // --- The cached library opens offline: the row + the open.
     await goToLibrary(page);
@@ -1190,8 +1194,8 @@ test('backup → wipe → restore → compare cycle (FR-1.2.4)', async ({
     await registerAndVerify(context.request, username);
     await login(context.request, username);
     await page.goto(`${BASE_URL}/`);
-    await expect(page.locator('[data-testid="editor-shell"]')).toBeVisible();
-    await expectSyncStatus(page, /Synced/);
+    await expect(page.locator('[data-testid="library-view"]')).toBeVisible();
+    await expectQueueDrained(page);
 
     // --- Two songs with DISTINCT documents (the comparison targets).
     const alpha = await apiCreateSong(context.request, {
@@ -1206,7 +1210,7 @@ test('backup → wipe → restore → compare cycle (FR-1.2.4)', async ({
       document: testDocument(90),
     });
     await triggerDrain(page);
-    await expectSyncStatus(page, /Synced/);
+    await expectQueueDrained(page);
 
     // --- EXPORT: force the baseline download path (FR-2.2.2: the
     // save dialog is progressive enhancement; headless Chromium has
@@ -1346,8 +1350,8 @@ test('restore replace mode: the library becomes exactly the backup (03)', async 
     await registerAndVerify(context.request, username);
     await login(context.request, username);
     await page.goto(`${BASE_URL}/`);
-    await expect(page.locator('[data-testid="editor-shell"]')).toBeVisible();
-    await expectSyncStatus(page, /Synced/);
+    await expect(page.locator('[data-testid="library-view"]')).toBeVisible();
+    await expectQueueDrained(page);
 
     // --- A two-song library → export it → add a third song →
     // restore the backup in REPLACE mode.
@@ -1363,7 +1367,7 @@ test('restore replace mode: the library becomes exactly the backup (03)', async 
       document: testDocument(120),
     });
     await triggerDrain(page);
-    await expectSyncStatus(page, /Synced/);
+    await expectQueueDrained(page);
 
     await goToLibrary(page);
     await page.evaluate(() => {
@@ -1662,7 +1666,7 @@ test('library-sync-now: the appbar button drains the pending outbox (P4 review i
       document: testDocument(120),
     });
     await triggerDrain(page);
-    await expectSyncStatus(page, /Synced/);
+    await expectQueueDrained(page);
 
     // --- ONLINE with a PENDING change: duplicate from the row —
     // the create feed enqueues while the route stays put. The
@@ -1700,8 +1704,12 @@ test('library-sync-now: the appbar button drains the pending outbox (P4 review i
 
     // --- The status reads Synced (editor chrome — the library
     // route has no status bar), and the server proves the
-    // duplicate landed.
-    await page.locator('[data-testid="library-back"]').click();
+    // duplicate landed. Open the source song to get there: this
+    // flow never put a REAL song in the editor, and a fresh
+    // account's back-exit resolves to the library, not the editor.
+    await page
+      .locator(`[data-song-id="${song.id}"] [data-testid="library-row-open"]`)
+      .click();
     await expect(page.locator('[data-testid="editor-shell"]')).toBeVisible();
     await expectSyncStatus(page, /Synced/);
     await waitFor(
@@ -1740,7 +1748,7 @@ test('drain depth: the appbar pill carries "Syncing k of N…" during a throttle
       document: testDocument(120),
     });
     await triggerDrain(page);
-    await expectSyncStatus(page, /Synced/);
+    await expectQueueDrained(page);
 
     // --- THREE pending creates: duplicate the row three times (each
     // duplicate = one create entry; the route stays on #/library).
@@ -1960,7 +1968,12 @@ test('navigation exits live in the header, not floating footers', async ({
   // The library's way back rides the appbar; the shortcuts button is
   // gone (no shortcut applies on the library screen — the global
   // "?" key remains).
-  await expect(
+    // A working song so the header exits below resolve to the EDITOR —
+  // a fresh account's default landing is the library.
+  await createFirstSongViaLibrary(page);
+  await page.goto('/#/library');
+  await page.locator('[data-testid="library-view"]').waitFor();
+await expect(
     page.locator('.library-appbar [data-testid="library-back"]'),
   ).toBeVisible();
   await expect(
@@ -2004,6 +2017,16 @@ test('song-switcher pop (signed in): the browse row is a live sibling below the 
     // it on purpose so the scroll is unavoidable and the cap BINDS
     // at the short viewport):
     await seedSongs(page, seededRecents(9));
+    // The seed writes IDB directly — reload so the library list picks
+    // the rows up, then open one: the song-switcher is EDITOR chrome
+    // (a fresh account's landing is the library).
+    await page.reload();
+    await page.locator('[data-testid="library-view"]').waitFor();
+    await page
+      .locator('[data-testid="library-row-open"]')
+      .first()
+      .click();
+    await expect(page.locator('[data-testid="editor-shell"]')).toBeVisible();
 
     // AND the review's short viewport — the pop's cap is measured
     // from the trigger's LIVE bottom edge AT OPEN, so the viewport

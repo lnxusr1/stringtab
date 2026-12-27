@@ -29,6 +29,7 @@ import {
   waitForResetLink,
   waitForVerifyLink,
   waitForVerifyToken,
+  createFirstSongViaLibrary,
 } from './helpers';
 
 /** FR-1.1.7: ≥ 12 chars, no composition rules. */
@@ -112,9 +113,11 @@ test('account lifecycle: register, verify landing, login (remember-me), me, sett
     await page.locator('[data-testid="remember-me"]').check();
     await page.locator('[data-testid="login-submit"]').click();
 
-    // --- The session store flip switches the guard: editor +
-    // account menu identity (displayName from the login payload).
-    await expect(page.locator('[data-testid="editor-shell"]')).toBeVisible();
+    // --- The session store flip switches the guard: a fresh account
+    // (no working song yet) lands on the LIBRARY — the empty-state
+    // New Song CTA is the creation path; the editor (and the account
+    // menu identity, displayName from the login payload) follows it.
+    await createFirstSongViaLibrary(page);
     await expect(
       page.locator('[data-testid="account-menu-button"]'),
     ).toContainText('E2E Accountant');
@@ -369,7 +372,12 @@ test('login error states: invalid credentials, email_unverified gating + re-send
     );
     expect(verify.ok()).toBeTruthy();
     await page.locator('[data-testid="login-submit"]').click();
-    await expect(page.locator('[data-testid="editor-shell"]')).toBeVisible();
+    // Fresh account → library landing → the CTA is the creation path.
+    await createFirstSongViaLibrary(page);
+    // Drain the create before the sign-out below: SR-5 blocks sign-out
+    // while changes are pending (its confirm dialog would stall the
+    // test); the offline-login flow that follows needs no pending state.
+    await triggerDrain(page);
 
     // --- FR-1.1.5: network down is its own error state. Sign out,
     // emulate a real disconnect, attempt login.
@@ -572,7 +580,10 @@ test('password reset completes end-to-end; invalid token offers a new link', asy
       .locator('[data-testid="auth-input-password"]')
       .fill(NEW_PASSWORD);
     await page.locator('[data-testid="login-submit"]').click();
-    await expect(page.locator('[data-testid="editor-shell"]')).toBeVisible();
+    // Login succeeded — a fresh account lands on the library (the
+    // editor is not needed here; the reset-token checks below
+    // navigate explicitly).
+    await expect(page.locator('[data-testid="library-view"]')).toBeVisible();
 
     // --- FR-1.1.6: expired/used/unknown token → reset_token_invalid
     // + the pinned "request a new link" affordance.
@@ -617,13 +628,11 @@ test('session expired mid-session: drain 401 pauses, sync panel offers sign-in a
     expect(loginRes.ok()).toBeTruthy();
 
     await page.goto(`${BASE_URL}/`);
-    await expect(page.locator('[data-testid="editor-shell"]')).toBeVisible();
-
-    // A SYNCABLE song (client UUID) so the drain has real work:
-    // the New Song action commits a create entry (offline-proof
-    // precedent — the confirm-on-swap dialog is accepted).
-    page.on('dialog', (dialog) => void dialog.accept());
-    await page.locator('[data-testid="new-song"]').click();
+    // Fresh account → library landing → the CTA creates the song the
+    // rest of the test edits — a SYNCABLE client-UUID song, so the
+    // drain has real work. (The header New Song action used to ride
+    // the seed's swap-guard dialog; the library path has none.)
+    await createFirstSongViaLibrary(page);
     await waitForOutboxCount(page, 1);
 
     // --- Kill the session server-side (the shared cookie jar: the

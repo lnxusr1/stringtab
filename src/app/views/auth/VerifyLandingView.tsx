@@ -114,15 +114,17 @@ export function VerifyLandingView({ token }: { token: string | null }) {
   if (phase === 'success') {
     return (
       <AuthLayout title="Email verified" testId="verify-page">
-        <FormNotice
-          message={message ?? 'Email verified.'}
-          testId="verify-success"
-        />
-        <p class="auth-links">
-          <AuthLink href="#/login" testId="goto-login">
-            Sign in now
-          </AuthLink>
-        </p>
+        <div class="auth-stack">
+          <FormNotice
+            message={message ?? 'Email verified.'}
+            testId="verify-success"
+          />
+          <p class="auth-links">
+            <AuthLink href="#/login" testId="goto-login">
+              Sign in now
+            </AuthLink>
+          </p>
+        </div>
       </AuthLayout>
     );
   }
@@ -130,50 +132,55 @@ export function VerifyLandingView({ token }: { token: string | null }) {
   // no-token | invalid — both offer the recovery paths.
   return (
     <AuthLayout title="Verification problem" testId="verify-page">
-      {phase === 'no-token' ? (
-        <FormError message="This link carries no verification token." />
-      ) : (
-        <FormError
-          message={
-            message ??
-            'That verification link is invalid, expired or already used.'
-          }
-        />
-      )}
-      <div class="auth-resend-box" data-testid="resend-verification-box">
-        <p class="auth-resend-copy">
-          Need a fresh link? Enter your account email.
-        </p>
-        <TextField
-          label="Email"
-          name="resend-email"
-          type="email"
-          value={resendEmail}
-          onInput={setResendEmail}
-          testId="auth-input-resend-email"
-        />
-        {resendNotice !== null && (
-          <FormNotice
-            message={resendNotice}
-            testId="resend-verification-notice"
+      <div class="auth-stack">
+        {phase === 'no-token' ? (
+          <FormError message="This link carries no verification token." />
+        ) : (
+          <FormError
+            message={
+              message ??
+              'That verification link is invalid, expired or already used.'
+            }
           />
         )}
-        {resendError !== null && <FormError message={resendError} />}
-        <button
-          type="button"
-          class="auth-submit"
-          disabled={resendPending || resendEmail.trim() === ''}
-          data-testid="resend-verification-submit"
-          onClick={resend}
-        >
-          Send verification link
-        </button>
+        <div class="auth-resend-box" data-testid="resend-verification-box">
+          {/* Single status slot: the re-send response replaces the
+              prompt copy — never a second stacked message. */}
+          <p
+            class="auth-resend-copy"
+            data-testid={
+              resendNotice !== null
+                ? 'resend-verification-notice'
+                : undefined
+            }
+          >
+            {resendNotice ?? 'Need a fresh link? Enter your account email.'}
+          </p>
+          <TextField
+            label="Email"
+            name="resend-email"
+            type="email"
+            value={resendEmail}
+            onInput={setResendEmail}
+            testId="auth-input-resend-email"
+          />
+          {resendError !== null && <FormError message={resendError} />}
+          <button
+            type="button"
+            class="auth-submit"
+            disabled={resendPending || resendEmail.trim() === ''}
+            data-testid="resend-verification-submit"
+            onClick={resend}
+          >
+            Send verification link
+          </button>
+        </div>
+        <p class="auth-links">
+          <AuthLink href="#/login" testId="goto-login">
+            Back to sign in
+          </AuthLink>
+        </p>
       </div>
-      <p class="auth-links">
-        <AuthLink href="#/login" testId="goto-login">
-          Back to sign in
-        </AuthLink>
-      </p>
     </AuthLayout>
   );
 }

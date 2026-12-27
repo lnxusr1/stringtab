@@ -44,6 +44,7 @@ import {
   waitFor,
   waitForOutboxCount,
   waitForSongInCache,
+  createFirstSongViaLibrary,
 } from './helpers';
 
 interface ConflictScenario {
@@ -69,9 +70,11 @@ async function buildConflictScenario(
   await registerAndVerify(contextA.request, username);
   await login(contextA.request, username);
   await pageA.goto(`${BASE_URL}/`);
-  await expectSyncStatus(pageA, /Synced/);
+  // Fresh account → library landing → the CTA creates the scenario
+  // song (no editor swap guard on this path — the seed never fronts
+  // a signed-in session).
+  await createFirstSongViaLibrary(pageA);
   pageA.on('dialog', (dialog) => void dialog.accept());
-  await pageA.locator('[data-testid="new-song"]').click();
   await waitForOutboxCount(pageA, 1);
   await triggerDrain(pageA);
   await expectSyncStatus(pageA, /Synced/);
@@ -93,7 +96,8 @@ async function buildConflictScenario(
   const pageB = await contextB.newPage();
   await login(contextB.request, username);
   await pageB.goto(`${BASE_URL}/`);
-  await expectSyncStatus(pageB, /Synced/);
+  // B lands on the library (fresh cache); the pointer seam below
+  // waits on the cache record directly.
   // Polled, not one-shot (P3.8 triage — the same race the
   // cross-browser proof hit): "Synced" can render while the boot
   // full-fetch is still in flight; the pointer seam below needs the
@@ -102,7 +106,10 @@ async function buildConflictScenario(
   // Open it in B's editor (the working-song pointer seam — the P2.9
   // library UI will own song opening; see helpers.ts).
   await setCurrentSongPointer(pageB, songId as string);
-  await pageB.reload();
+  // Fresh load with an EMPTY hash: the landing URL is #library, and a
+  // reload re-resolves the guard against that explicit route — the
+  // editor default only resolves from the root.
+  await pageB.goto(`${BASE_URL}/`);
   await expect(pageB.locator('[data-testid="editor-shell"]')).toBeVisible();
   await expect(pageB.locator('[data-testid="tempo-value"]')).toHaveText(
     '120 BPM',
