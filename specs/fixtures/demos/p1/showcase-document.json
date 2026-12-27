@@ -1,0 +1,929 @@
+{
+  "id": "p1-demo-showcase-0001",
+  "title": "P1 Showcase — Registry & Durations",
+  "document": {
+    "tempo": [{ "measureIndex": 0, "bpm": 120 }],
+    "timeSignatures": [{ "measureIndex": 0, "numerator": 4, "denominator": 4 }],
+    "tracks": [
+      {
+        "id": "showcase-guitar",
+        "name": "Guitar (Standard E)",
+        "instrument": {
+          "kind": "fretted",
+          "instrumentId": "guitar",
+          "tuning": {
+            "strings": [40, 45, 50, 55, 59, 64],
+            "names": ["E", "A", "D", "G", "B", "E"]
+          }
+        },
+        "connected": true,
+        "measures": [
+          {
+            "clef": "tab",
+            "voices": [
+              {
+                "notes": [
+                  {
+                    "string": 5,
+                    "fret": 0,
+                    "duration": { "base": "whole", "dots": 0, "triplet": false }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "clef": "tab",
+            "voices": [
+              {
+                "notes": [
+                  {
+                    "string": 3,
+                    "fret": 0,
+                    "duration": { "base": "half", "dots": 0, "triplet": false }
+                  },
+                  {
+                    "string": 2,
+                    "fret": 1,
+                    "duration": { "base": "half", "dots": 0, "triplet": false }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "clef": "tab",
+            "voices": [
+              {
+                "notes": [
+                  {
+                    "string": 5,
+                    "fret": 0,
+                    "duration": {
+                      "base": "quarter",
+                      "dots": 0,
+                      "triplet": false
+                    }
+                  },
+                  {
+                    "string": 4,
+                    "fret": 0,
+                    "duration": {
+                      "base": "quarter",
+                      "dots": 0,
+                      "triplet": false
+                    }
+                  },
+                  {
+                    "string": 3,
+                    "fret": 0,
+                    "duration": {
+                      "base": "quarter",
+                      "dots": 0,
+                      "triplet": false
+                    }
+                  },
+                  {
+                    "string": 2,
+                    "fret": 0,
+                    "duration": {
+                      "base": "quarter",
+                      "dots": 0,
+                      "triplet": false
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "clef": "tab",
+            "voices": [
+              {
+                "notes": [
+                  {
+                    "string": 5,
+                    "fret": 0,
+                    "duration": {
+                      "base": "eighth",
+                      "dots": 0,
+                      "triplet": false
+                    }
+                  },
+                  {
+                    "string": 4,
+                    "fret": 1,
+                    "duration": {
+                      "base": "eighth",
+                      "dots": 0,
+                      "triplet": false
+                    }
+                  },
+                  {
+                    "string": 3,
+                    "fret": 2,
+                    "duration": {
+                      "base": "eighth",
+                      "dots": 0,
+                      "triplet": false
+                    }
+                  },
+                  {
+                    "string": 2,
+                    "fret": 3,
+                    "duration": {
+                      "base": "eighth",
+                      "dots": 0,
+                      "triplet": false
+                    }
+                  },
+                  {
+                    "string": 1,
+                    "fret": 2,
+                    "duration": {
+                      "base": "eighth",
+                      "dots": 0,
+                      "triplet": false
+                    }
+                  },
+                  {
+                    "string": 0,
+                    "fret": 3,
+                    "duration": {
+                      "base": "eighth",
+                      "dots": 0,
+                      "triplet": false
+                    }
+                  },
+                  {
+                    "string": 1,
+                    "fret": 4,
+                    "duration": {
+                      "base": "eighth",
+                      "dots": 0,
+                      "triplet": false
+                    }
+                  },
+                  {
+                    "string": 2,
+                    "fret": 5,
+                    "duration": {
+                      "base": "eighth",
+                      "dots": 0,
+                      "triplet": false
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "clef": "tab",
+            "voices": [
+              {
+                "notes": [
+                  {
+                    "string": 5,
+                    "fret": 0,
+                    "duration": {
+                      "base": "sixteenth",
+                      "dots": 0,
+                      "triplet": false
+                    }
+                  },
+                  {
+                    "string": 4,
+                    "fret": 1,
+                    "duration": {
+                      "base": "sixteenth",
+                      "dots": 0,
+                      "triplet": false
+                    }
+                  },
+                  {
+                    "string": 3,
+                    "fret": 2,
+                    "duration": {
+                      "base": "sixteenth",
+                      "dots": 0,
+                      "triplet": false
+                    }
+                  },
+                  {
+                    "string": 2,
+                    "fret": 3,
+                    "duration": {
+                      "base": "sixteenth",
+                      "dots": 0,
+                      "triplet": false
+                    }
+                  },
+                  {
+                    "string": 1,
+                    "fret": 4,
+                    "duration": {
+                      "base": "sixteenth",
+                      "dots": 0,
+                      "triplet": false
+                    }
+                  },
+                  {
+                    "string": 0,
+                    "fret": 5,
+                    "duration": {
+                      "base": "sixteenth",
+                      "dots": 0,
+                      "triplet": false
+                    }
+                  },
+                  {
+                    "string": 5,
+                    "fret": 1,
+                    "duration": {
+                      "base": "sixteenth",
+                      "dots": 0,
+                      "triplet": false
+                    }
+                  },
+                  {
+                    "string": 4,
+                    "fret": 2,
+                    "duration": {
+                      "base": "sixteenth",
+                      "dots": 0,
+                      "triplet": false
+                    }
+                  },
+                  {
+                    "string": 3,
+                    "fret": 3,
+                    "duration": {
+                      "base": "sixteenth",
+                      "dots": 0,
+                      "triplet": false
+                    }
+                  },
+                  {
+                    "string": 2,
+                    "fret": 4,
+                    "duration": {
+                      "base": "sixteenth",
+                      "dots": 0,
+                      "triplet": false
+                    }
+                  },
+                  {
+                    "string": 1,
+                    "fret": 5,
+                    "duration": {
+                      "base": "sixteenth",
+                      "dots": 0,
+                      "triplet": false
+                    }
+                  },
+                  {
+                    "string": 0,
+                    "fret": 6,
+                    "duration": {
+                      "base": "sixteenth",
+                      "dots": 0,
+                      "triplet": false
+                    }
+                  },
+                  {
+                    "string": 5,
+                    "fret": 2,
+                    "duration": {
+                      "base": "sixteenth",
+                      "dots": 0,
+                      "triplet": false
+                    }
+                  },
+                  {
+                    "string": 4,
+                    "fret": 3,
+                    "duration": {
+                      "base": "sixteenth",
+                      "dots": 0,
+                      "triplet": false
+                    }
+                  },
+                  {
+                    "string": 3,
+                    "fret": 4,
+                    "duration": {
+                      "base": "sixteenth",
+                      "dots": 0,
+                      "triplet": false
+                    }
+                  },
+                  {
+                    "string": 2,
+                    "fret": 5,
+                    "duration": {
+                      "base": "sixteenth",
+                      "dots": 0,
+                      "triplet": false
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "clef": "tab",
+            "voices": [
+              {
+                "notes": [
+                  {
+                    "string": 5,
+                    "fret": 0,
+                    "duration": {
+                      "base": "quarter",
+                      "dots": 1,
+                      "triplet": false
+                    }
+                  },
+                  {
+                    "string": 4,
+                    "fret": 2,
+                    "duration": {
+                      "base": "quarter",
+                      "dots": 1,
+                      "triplet": false
+                    }
+                  },
+                  {
+                    "string": 3,
+                    "fret": 0,
+                    "duration": {
+                      "base": "quarter",
+                      "dots": 0,
+                      "triplet": false
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "clef": "tab",
+            "voices": [
+              {
+                "notes": [
+                  {
+                    "string": 4,
+                    "fret": 2,
+                    "duration": {
+                      "base": "eighth",
+                      "dots": 0,
+                      "triplet": false
+                    },
+                    "tie": { "starts": true, "stops": false }
+                  },
+                  {
+                    "string": 4,
+                    "fret": 2,
+                    "duration": {
+                      "base": "eighth",
+                      "dots": 0,
+                      "triplet": false
+                    },
+                    "tie": { "starts": false, "stops": true }
+                  },
+                  {
+                    "string": 3,
+                    "fret": 0,
+                    "duration": { "base": "half", "dots": 0, "triplet": false }
+                  },
+                  {
+                    "string": 2,
+                    "fret": 1,
+                    "duration": {
+                      "base": "quarter",
+                      "dots": 0,
+                      "triplet": false
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "clef": "tab",
+            "voices": [
+              {
+                "notes": [
+                  {
+                    "string": 3,
+                    "fret": 2,
+                    "duration": {
+                      "base": "quarter",
+                      "dots": 0,
+                      "triplet": true
+                    }
+                  },
+                  {
+                    "string": 3,
+                    "fret": 4,
+                    "duration": {
+                      "base": "quarter",
+                      "dots": 0,
+                      "triplet": true
+                    }
+                  },
+                  {
+                    "string": 3,
+                    "fret": 5,
+                    "duration": {
+                      "base": "quarter",
+                      "dots": 0,
+                      "triplet": true
+                    }
+                  },
+                  {
+                    "string": 2,
+                    "fret": 0,
+                    "duration": {
+                      "base": "eighth",
+                      "dots": 0,
+                      "triplet": false
+                    }
+                  },
+                  {
+                    "string": 1,
+                    "fret": 1,
+                    "duration": {
+                      "base": "eighth",
+                      "dots": 0,
+                      "triplet": false
+                    }
+                  },
+                  {
+                    "string": 0,
+                    "fret": 2,
+                    "duration": {
+                      "base": "quarter",
+                      "dots": 0,
+                      "triplet": false
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "clef": "tab",
+            "voices": [
+              {
+                "notes": [
+                  {
+                    "string": 2,
+                    "fret": 0,
+                    "duration": { "base": "half", "dots": 1, "triplet": false }
+                  },
+                  {
+                    "string": 1,
+                    "fret": 2,
+                    "duration": {
+                      "base": "eighth",
+                      "dots": 1,
+                      "triplet": false
+                    }
+                  },
+                  {
+                    "string": 0,
+                    "fret": 3,
+                    "duration": {
+                      "base": "sixteenth",
+                      "dots": 0,
+                      "triplet": false
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "clef": "tab",
+            "voices": [
+              {
+                "notes": [
+                  {
+                    "string": 0,
+                    "fret": -1,
+                    "duration": {
+                      "base": "quarter",
+                      "dots": 0,
+                      "triplet": false
+                    }
+                  },
+                  {
+                    "string": 5,
+                    "fret": 0,
+                    "duration": {
+                      "base": "quarter",
+                      "dots": 0,
+                      "triplet": false
+                    }
+                  },
+                  {
+                    "string": 4,
+                    "fret": 1,
+                    "duration": { "base": "half", "dots": 0, "triplet": false }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "showcase-banjo",
+        "name": "Banjo (Open G)",
+        "instrument": {
+          "kind": "fretted",
+          "instrumentId": "banjo",
+          "tuning": {
+            "strings": [50, 55, 59, 62, 67],
+            "names": ["D", "G", "B", "D", "g"]
+          },
+          "courses": 2,
+          "droneString": 4
+        },
+        "connected": true,
+        "measures": [
+          {
+            "clef": "tab",
+            "voices": [
+              {
+                "notes": [
+                  {
+                    "string": 3,
+                    "fret": 0,
+                    "duration": {
+                      "base": "eighth",
+                      "dots": 0,
+                      "triplet": false
+                    }
+                  },
+                  {
+                    "string": 2,
+                    "fret": 1,
+                    "duration": {
+                      "base": "eighth",
+                      "dots": 0,
+                      "triplet": false
+                    }
+                  },
+                  {
+                    "string": 1,
+                    "fret": 2,
+                    "duration": {
+                      "base": "eighth",
+                      "dots": 0,
+                      "triplet": false
+                    }
+                  },
+                  {
+                    "string": 0,
+                    "fret": 3,
+                    "duration": {
+                      "base": "eighth",
+                      "dots": 0,
+                      "triplet": false
+                    }
+                  },
+                  {
+                    "string": 4,
+                    "fret": 0,
+                    "duration": {
+                      "base": "quarter",
+                      "dots": 0,
+                      "triplet": false
+                    }
+                  },
+                  {
+                    "string": 3,
+                    "fret": 2,
+                    "duration": {
+                      "base": "quarter",
+                      "dots": 0,
+                      "triplet": false
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "clef": "tab",
+            "voices": [
+              {
+                "notes": [
+                  {
+                    "string": 4,
+                    "fret": 0,
+                    "duration": {
+                      "base": "quarter",
+                      "dots": 0,
+                      "triplet": false
+                    }
+                  },
+                  {
+                    "string": 3,
+                    "fret": 0,
+                    "duration": {
+                      "base": "quarter",
+                      "dots": 0,
+                      "triplet": false
+                    }
+                  },
+                  {
+                    "string": 2,
+                    "fret": 1,
+                    "duration": {
+                      "base": "quarter",
+                      "dots": 0,
+                      "triplet": false
+                    }
+                  },
+                  {
+                    "string": 0,
+                    "fret": -1,
+                    "duration": {
+                      "base": "quarter",
+                      "dots": 0,
+                      "triplet": false
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "clef": "tab",
+            "voices": [
+              {
+                "notes": [
+                  {
+                    "string": 1,
+                    "fret": 0,
+                    "duration": { "base": "half", "dots": 0, "triplet": false }
+                  },
+                  {
+                    "string": 4,
+                    "fret": 0,
+                    "duration": { "base": "half", "dots": 0, "triplet": false }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "clef": "tab",
+            "voices": [
+              {
+                "notes": [
+                  {
+                    "string": 0,
+                    "fret": 0,
+                    "duration": {
+                      "base": "quarter",
+                      "dots": 0,
+                      "triplet": false
+                    }
+                  },
+                  {
+                    "string": 1,
+                    "fret": 1,
+                    "duration": {
+                      "base": "quarter",
+                      "dots": 0,
+                      "triplet": false
+                    }
+                  },
+                  {
+                    "string": 2,
+                    "fret": 2,
+                    "duration": {
+                      "base": "quarter",
+                      "dots": 0,
+                      "triplet": false
+                    }
+                  },
+                  {
+                    "string": 3,
+                    "fret": 3,
+                    "duration": {
+                      "base": "quarter",
+                      "dots": 0,
+                      "triplet": false
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "showcase-mandolin",
+        "name": "Mandolin (Octave GDAE)",
+        "instrument": {
+          "kind": "fretted",
+          "instrumentId": "mandolin",
+          "tuning": {
+            "strings": [55, 67, 62, 74, 69, 81, 76, 88],
+            "names": ["G", "G", "D", "D", "A", "A", "E", "E"]
+          },
+          "courses": 4
+        },
+        "connected": true,
+        "measures": [
+          {
+            "clef": "tab",
+            "voices": [
+              {
+                "notes": [
+                  {
+                    "string": 6,
+                    "fret": 0,
+                    "duration": {
+                      "base": "eighth",
+                      "dots": 0,
+                      "triplet": false
+                    }
+                  },
+                  {
+                    "string": 7,
+                    "fret": 0,
+                    "duration": {
+                      "base": "eighth",
+                      "dots": 0,
+                      "triplet": false
+                    }
+                  },
+                  {
+                    "string": 4,
+                    "fret": 2,
+                    "duration": {
+                      "base": "eighth",
+                      "dots": 0,
+                      "triplet": false
+                    }
+                  },
+                  {
+                    "string": 5,
+                    "fret": 2,
+                    "duration": {
+                      "base": "eighth",
+                      "dots": 0,
+                      "triplet": false
+                    }
+                  },
+                  {
+                    "string": 2,
+                    "fret": 0,
+                    "duration": {
+                      "base": "quarter",
+                      "dots": 0,
+                      "triplet": false
+                    }
+                  },
+                  {
+                    "string": 3,
+                    "fret": 0,
+                    "duration": {
+                      "base": "quarter",
+                      "dots": 0,
+                      "triplet": false
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "clef": "tab",
+            "voices": [
+              {
+                "notes": [
+                  {
+                    "string": 0,
+                    "fret": 0,
+                    "duration": { "base": "half", "dots": 0, "triplet": false }
+                  },
+                  {
+                    "string": 1,
+                    "fret": 0,
+                    "duration": { "base": "half", "dots": 0, "triplet": false }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "clef": "tab",
+            "voices": [
+              {
+                "notes": [
+                  {
+                    "string": 4,
+                    "fret": 0,
+                    "duration": {
+                      "base": "quarter",
+                      "dots": 0,
+                      "triplet": true
+                    }
+                  },
+                  {
+                    "string": 5,
+                    "fret": 0,
+                    "duration": {
+                      "base": "quarter",
+                      "dots": 0,
+                      "triplet": true
+                    }
+                  },
+                  {
+                    "string": 6,
+                    "fret": 0,
+                    "duration": {
+                      "base": "quarter",
+                      "dots": 0,
+                      "triplet": true
+                    }
+                  },
+                  {
+                    "string": 7,
+                    "fret": 2,
+                    "duration": {
+                      "base": "quarter",
+                      "dots": 0,
+                      "triplet": false
+                    }
+                  },
+                  {
+                    "string": 6,
+                    "fret": 2,
+                    "duration": {
+                      "base": "quarter",
+                      "dots": 0,
+                      "triplet": false
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "clef": "tab",
+            "voices": [
+              {
+                "notes": [
+                  {
+                    "string": 5,
+                    "fret": 0,
+                    "duration": {
+                      "base": "quarter",
+                      "dots": 1,
+                      "triplet": false
+                    }
+                  },
+                  {
+                    "string": 4,
+                    "fret": 0,
+                    "duration": {
+                      "base": "eighth",
+                      "dots": 0,
+                      "triplet": false
+                    }
+                  },
+                  {
+                    "string": 3,
+                    "fret": 2,
+                    "duration": {
+                      "base": "quarter",
+                      "dots": 0,
+                      "triplet": false
+                    }
+                  },
+                  {
+                    "string": 2,
+                    "fret": 0,
+                    "duration": {
+                      "base": "quarter",
+                      "dots": 0,
+                      "triplet": false
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

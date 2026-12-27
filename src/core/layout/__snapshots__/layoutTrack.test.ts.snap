@@ -1,0 +1,2011 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`layoutTrack — golden layout snapshots > banjo with drone (Open G courses + bottom drone line) 1`] = `
+"{
+  "width": 1007,
+  "height": 177,
+  "stringLines": [
+    {
+      "stringIndex": 3,
+      "isDrone": false,
+      "courseIndex": 1,
+      "positionInCourse": 0
+    },
+    {
+      "stringIndex": 2,
+      "isDrone": false,
+      "courseIndex": 1,
+      "positionInCourse": 1
+    },
+    {
+      "stringIndex": 1,
+      "isDrone": false,
+      "courseIndex": 0,
+      "positionInCourse": 0
+    },
+    {
+      "stringIndex": 0,
+      "isDrone": false,
+      "courseIndex": 0,
+      "positionInCourse": 1
+    },
+    {
+      "stringIndex": 4,
+      "isDrone": true,
+      "courseIndex": null,
+      "positionInCourse": null
+    }
+  ],
+  "measureTimeSignatures": [
+    {
+      "measureIndex": 0,
+      "numerator": 4,
+      "denominator": 4
+    },
+    {
+      "measureIndex": 0,
+      "numerator": 4,
+      "denominator": 4
+    }
+  ],
+  "systems": [
+    {
+      "index": 0,
+      "isOpening": true,
+      "measures": [
+        {
+          "measureIndex": 0,
+          "x": 72,
+          "width": 358.4,
+          "gridX": 83.2,
+          "slotWidthPx": 22.4,
+          "notes": [
+            {
+              "note": {
+                "string": 3,
+                "fret": 0,
+                "duration": {
+                  "base": "eighth",
+                  "dots": 0,
+                  "triplet": false
+                }
+              },
+              "isRest": false,
+              "measureIndex": 0,
+              "stringLineIndex": 0,
+              "x": 83.2,
+              "width": 44.8,
+              "centerX": 105.6,
+              "y": 58,
+              "startSlot": 0,
+              "widthInSlots": 2
+            },
+            {
+              "note": {
+                "string": 2,
+                "fret": 1,
+                "duration": {
+                  "base": "eighth",
+                  "dots": 0,
+                  "triplet": false
+                }
+              },
+              "isRest": false,
+              "measureIndex": 0,
+              "stringLineIndex": 1,
+              "x": 128,
+              "width": 44.8,
+              "centerX": 150.4,
+              "y": 78,
+              "startSlot": 2,
+              "widthInSlots": 2
+            },
+            {
+              "note": {
+                "string": 1,
+                "fret": 2,
+                "duration": {
+                  "base": "eighth",
+                  "dots": 0,
+                  "triplet": false
+                }
+              },
+              "isRest": false,
+              "measureIndex": 0,
+              "stringLineIndex": 2,
+              "x": 172.8,
+              "width": 44.8,
+              "centerX": 195.2,
+              "y": 98,
+              "startSlot": 4,
+              "widthInSlots": 2
+            },
+            {
+              "note": {
+                "string": 0,
+                "fret": 3,
+                "duration": {
+                  "base": "eighth",
+                  "dots": 0,
+                  "triplet": false
+                }
+              },
+              "isRest": false,
+              "measureIndex": 0,
+              "stringLineIndex": 3,
+              "x": 217.6,
+              "width": 44.8,
+              "centerX": 240,
+              "y": 118,
+              "startSlot": 6,
+              "widthInSlots": 2
+            },
+            {
+              "note": {
+                "string": 4,
+                "fret": 0,
+                "duration": {
+                  "base": "quarter",
+                  "dots": 0,
+                  "triplet": false
+                }
+              },
+              "isRest": false,
+              "measureIndex": 0,
+              "stringLineIndex": 4,
+              "x": 262.4,
+              "width": 89.6,
+              "centerX": 307.2,
+              "y": 138,
+              "startSlot": 8,
+              "widthInSlots": 4
+            }
+          ]
+        },
+        {
+          "measureIndex": 1,
+          "x": 430.4,
+          "width": 358.4,
+          "gridX": 441.6,
+          "slotWidthPx": 22.4,
+          "notes": [
+            {
+              "note": {
+                "string": 0,
+                "fret": -1,
+                "duration": {
+                  "base": "half",
+                  "dots": 0,
+                  "triplet": false
+                }
+              },
+              "isRest": true,
+              "measureIndex": 1,
+              "stringLineIndex": null,
+              "x": 441.6,
+              "width": 179.2,
+              "centerX": 531.2,
+              "y": 98,
+              "startSlot": 0,
+              "widthInSlots": 8
+            },
+            {
+              "note": {
+                "string": 4,
+                "fret": 0,
+                "duration": {
+                  "base": "quarter",
+                  "dots": 0,
+                  "triplet": false
+                }
+              },
+              "isRest": false,
+              "measureIndex": 1,
+              "stringLineIndex": 4,
+              "x": 620.8,
+              "width": 89.6,
+              "centerX": 665.6,
+              "y": 138,
+              "startSlot": 8,
+              "widthInSlots": 4
+            },
+            {
+              "note": {
+                "string": 3,
+                "fret": 2,
+                "duration": {
+                  "base": "quarter",
+                  "dots": 0,
+                  "triplet": false
+                }
+              },
+              "isRest": false,
+              "measureIndex": 1,
+              "stringLineIndex": 0,
+              "x": 710.4,
+              "width": 89.6,
+              "centerX": 755.2,
+              "y": 58,
+              "startSlot": 12,
+              "widthInSlots": 4
+            }
+          ]
+        }
+      ],
+      "barLines": [
+        {
+          "x": 430.4,
+          "kind": "single"
+        },
+        {
+          "x": 788.8,
+          "kind": "end-thin"
+        },
+        {
+          "x": 792.8,
+          "kind": "end-thick"
+        }
+      ],
+      "repeatBarLines": [],
+      "rulerTicks": [
+        {
+          "x": 83.2,
+          "level": "beat"
+        },
+        {
+          "x": 105.6,
+          "level": "slot"
+        },
+        {
+          "x": 128,
+          "level": "subdivision"
+        },
+        {
+          "x": 150.39999999999998,
+          "level": "slot"
+        },
+        {
+          "x": 172.8,
+          "level": "beat"
+        },
+        {
+          "x": 195.2,
+          "level": "slot"
+        },
+        {
+          "x": 217.59999999999997,
+          "level": "subdivision"
+        },
+        {
+          "x": 240,
+          "level": "slot"
+        },
+        {
+          "x": 262.4,
+          "level": "beat"
+        },
+        {
+          "x": 284.8,
+          "level": "slot"
+        },
+        {
+          "x": 307.2,
+          "level": "subdivision"
+        },
+        {
+          "x": 329.59999999999997,
+          "level": "slot"
+        },
+        {
+          "x": 351.99999999999994,
+          "level": "beat"
+        },
+        {
+          "x": 374.4,
+          "level": "slot"
+        },
+        {
+          "x": 396.79999999999995,
+          "level": "subdivision"
+        },
+        {
+          "x": 419.2,
+          "level": "slot"
+        },
+        {
+          "x": 441.6,
+          "level": "beat"
+        },
+        {
+          "x": 464,
+          "level": "slot"
+        },
+        {
+          "x": 486.40000000000003,
+          "level": "subdivision"
+        },
+        {
+          "x": 508.8,
+          "level": "slot"
+        },
+        {
+          "x": 531.2,
+          "level": "beat"
+        },
+        {
+          "x": 553.6,
+          "level": "slot"
+        },
+        {
+          "x": 576,
+          "level": "subdivision"
+        },
+        {
+          "x": 598.4,
+          "level": "slot"
+        },
+        {
+          "x": 620.8,
+          "level": "beat"
+        },
+        {
+          "x": 643.2,
+          "level": "slot"
+        },
+        {
+          "x": 665.6,
+          "level": "subdivision"
+        },
+        {
+          "x": 688,
+          "level": "slot"
+        },
+        {
+          "x": 710.4,
+          "level": "beat"
+        },
+        {
+          "x": 732.8,
+          "level": "slot"
+        },
+        {
+          "x": 755.2,
+          "level": "subdivision"
+        },
+        {
+          "x": 777.6,
+          "level": "slot"
+        }
+      ],
+      "chords": [],
+      "textLines": [],
+      "textBandHeightPx": 0,
+      "rulerY": 0,
+      "chordBandY": 20,
+      "staffTopY": 58,
+      "staffBottomY": 138,
+      "beamZoneTopY": 138,
+      "beamZoneBottomY": 177,
+      "bottomY": 177
+    }
+  ]
+}"
+`;
+
+exports[`layoutTrack — golden layout snapshots > long document forcing system breaks (summary — full layout is 6 systems) 1`] = `
+"{
+  "width": 1007,
+  "height": 1302,
+  "systems": [
+    {
+      "index": 0,
+      "isOpening": true,
+      "measures": [
+        {
+          "measureIndex": 0,
+          "x": 72,
+          "width": 358.4,
+          "noteCount": 5
+        },
+        {
+          "measureIndex": 1,
+          "x": 430.4,
+          "width": 358.4,
+          "noteCount": 5
+        }
+      ],
+      "barLines": [
+        {
+          "x": 430.4,
+          "kind": "single"
+        }
+      ],
+      "rulerTickLevels": [
+        "beat",
+        "slot",
+        "subdivision",
+        "slot",
+        "beat",
+        "slot",
+        "subdivision",
+        "slot",
+        "beat",
+        "slot",
+        "subdivision",
+        "slot",
+        "beat",
+        "slot",
+        "subdivision",
+        "slot",
+        "beat",
+        "slot",
+        "subdivision",
+        "slot",
+        "beat",
+        "slot",
+        "subdivision",
+        "slot",
+        "beat",
+        "slot",
+        "subdivision",
+        "slot",
+        "beat",
+        "slot",
+        "subdivision",
+        "slot"
+      ]
+    },
+    {
+      "index": 1,
+      "isOpening": false,
+      "measures": [
+        {
+          "measureIndex": 2,
+          "x": 72,
+          "width": 358.4,
+          "noteCount": 5
+        },
+        {
+          "measureIndex": 3,
+          "x": 430.4,
+          "width": 358.4,
+          "noteCount": 5
+        }
+      ],
+      "barLines": [
+        {
+          "x": 72,
+          "kind": "system-start"
+        },
+        {
+          "x": 430.4,
+          "kind": "single"
+        }
+      ],
+      "rulerTickLevels": [
+        "beat",
+        "slot",
+        "subdivision",
+        "slot",
+        "beat",
+        "slot",
+        "subdivision",
+        "slot",
+        "beat",
+        "slot",
+        "subdivision",
+        "slot",
+        "beat",
+        "slot",
+        "subdivision",
+        "slot",
+        "beat",
+        "slot",
+        "subdivision",
+        "slot",
+        "beat",
+        "slot",
+        "subdivision",
+        "slot",
+        "beat",
+        "slot",
+        "subdivision",
+        "slot",
+        "beat",
+        "slot",
+        "subdivision",
+        "slot"
+      ]
+    },
+    {
+      "index": 2,
+      "isOpening": false,
+      "measures": [
+        {
+          "measureIndex": 4,
+          "x": 72,
+          "width": 358.4,
+          "noteCount": 5
+        },
+        {
+          "measureIndex": 5,
+          "x": 430.4,
+          "width": 358.4,
+          "noteCount": 5
+        }
+      ],
+      "barLines": [
+        {
+          "x": 72,
+          "kind": "system-start"
+        },
+        {
+          "x": 430.4,
+          "kind": "single"
+        }
+      ],
+      "rulerTickLevels": [
+        "beat",
+        "slot",
+        "subdivision",
+        "slot",
+        "beat",
+        "slot",
+        "subdivision",
+        "slot",
+        "beat",
+        "slot",
+        "subdivision",
+        "slot",
+        "beat",
+        "slot",
+        "subdivision",
+        "slot",
+        "beat",
+        "slot",
+        "subdivision",
+        "slot",
+        "beat",
+        "slot",
+        "subdivision",
+        "slot",
+        "beat",
+        "slot",
+        "subdivision",
+        "slot",
+        "beat",
+        "slot",
+        "subdivision",
+        "slot"
+      ]
+    },
+    {
+      "index": 3,
+      "isOpening": false,
+      "measures": [
+        {
+          "measureIndex": 6,
+          "x": 72,
+          "width": 358.4,
+          "noteCount": 5
+        },
+        {
+          "measureIndex": 7,
+          "x": 430.4,
+          "width": 358.4,
+          "noteCount": 5
+        }
+      ],
+      "barLines": [
+        {
+          "x": 72,
+          "kind": "system-start"
+        },
+        {
+          "x": 430.4,
+          "kind": "single"
+        }
+      ],
+      "rulerTickLevels": [
+        "beat",
+        "slot",
+        "subdivision",
+        "slot",
+        "beat",
+        "slot",
+        "subdivision",
+        "slot",
+        "beat",
+        "slot",
+        "subdivision",
+        "slot",
+        "beat",
+        "slot",
+        "subdivision",
+        "slot",
+        "beat",
+        "slot",
+        "subdivision",
+        "slot",
+        "beat",
+        "slot",
+        "subdivision",
+        "slot",
+        "beat",
+        "slot",
+        "subdivision",
+        "slot",
+        "beat",
+        "slot",
+        "subdivision",
+        "slot"
+      ]
+    },
+    {
+      "index": 4,
+      "isOpening": false,
+      "measures": [
+        {
+          "measureIndex": 8,
+          "x": 72,
+          "width": 358.4,
+          "noteCount": 5
+        },
+        {
+          "measureIndex": 9,
+          "x": 430.4,
+          "width": 358.4,
+          "noteCount": 5
+        }
+      ],
+      "barLines": [
+        {
+          "x": 72,
+          "kind": "system-start"
+        },
+        {
+          "x": 430.4,
+          "kind": "single"
+        }
+      ],
+      "rulerTickLevels": [
+        "beat",
+        "slot",
+        "subdivision",
+        "slot",
+        "beat",
+        "slot",
+        "subdivision",
+        "slot",
+        "beat",
+        "slot",
+        "subdivision",
+        "slot",
+        "beat",
+        "slot",
+        "subdivision",
+        "slot",
+        "beat",
+        "slot",
+        "subdivision",
+        "slot",
+        "beat",
+        "slot",
+        "subdivision",
+        "slot",
+        "beat",
+        "slot",
+        "subdivision",
+        "slot",
+        "beat",
+        "slot",
+        "subdivision",
+        "slot"
+      ]
+    },
+    {
+      "index": 5,
+      "isOpening": false,
+      "measures": [
+        {
+          "measureIndex": 10,
+          "x": 72,
+          "width": 358.4,
+          "noteCount": 5
+        },
+        {
+          "measureIndex": 11,
+          "x": 430.4,
+          "width": 358.4,
+          "noteCount": 5
+        }
+      ],
+      "barLines": [
+        {
+          "x": 72,
+          "kind": "system-start"
+        },
+        {
+          "x": 430.4,
+          "kind": "single"
+        },
+        {
+          "x": 788.8,
+          "kind": "end-thin"
+        },
+        {
+          "x": 792.8,
+          "kind": "end-thick"
+        }
+      ],
+      "rulerTickLevels": [
+        "beat",
+        "slot",
+        "subdivision",
+        "slot",
+        "beat",
+        "slot",
+        "subdivision",
+        "slot",
+        "beat",
+        "slot",
+        "subdivision",
+        "slot",
+        "beat",
+        "slot",
+        "subdivision",
+        "slot",
+        "beat",
+        "slot",
+        "subdivision",
+        "slot",
+        "beat",
+        "slot",
+        "subdivision",
+        "slot",
+        "beat",
+        "slot",
+        "subdivision",
+        "slot",
+        "beat",
+        "slot",
+        "subdivision",
+        "slot"
+      ]
+    }
+  ]
+}"
+`;
+
+exports[`layoutTrack — golden layout snapshots > mandolin with octave courses (non-monotonic tuning) 1`] = `
+"{
+  "width": 1007,
+  "height": 237,
+  "stringLines": [
+    {
+      "stringIndex": 7,
+      "isDrone": false,
+      "courseIndex": 3,
+      "positionInCourse": 0
+    },
+    {
+      "stringIndex": 6,
+      "isDrone": false,
+      "courseIndex": 3,
+      "positionInCourse": 1
+    },
+    {
+      "stringIndex": 5,
+      "isDrone": false,
+      "courseIndex": 2,
+      "positionInCourse": 0
+    },
+    {
+      "stringIndex": 4,
+      "isDrone": false,
+      "courseIndex": 2,
+      "positionInCourse": 1
+    },
+    {
+      "stringIndex": 3,
+      "isDrone": false,
+      "courseIndex": 1,
+      "positionInCourse": 0
+    },
+    {
+      "stringIndex": 2,
+      "isDrone": false,
+      "courseIndex": 1,
+      "positionInCourse": 1
+    },
+    {
+      "stringIndex": 1,
+      "isDrone": false,
+      "courseIndex": 0,
+      "positionInCourse": 0
+    },
+    {
+      "stringIndex": 0,
+      "isDrone": false,
+      "courseIndex": 0,
+      "positionInCourse": 1
+    }
+  ],
+  "measureTimeSignatures": [
+    {
+      "measureIndex": 0,
+      "numerator": 4,
+      "denominator": 4
+    },
+    {
+      "measureIndex": 0,
+      "numerator": 4,
+      "denominator": 4
+    }
+  ],
+  "systems": [
+    {
+      "index": 0,
+      "isOpening": true,
+      "measures": [
+        {
+          "measureIndex": 0,
+          "x": 72,
+          "width": 358.4,
+          "gridX": 83.2,
+          "slotWidthPx": 22.4,
+          "notes": [
+            {
+              "note": {
+                "string": 6,
+                "fret": 0,
+                "duration": {
+                  "base": "eighth",
+                  "dots": 0,
+                  "triplet": false
+                }
+              },
+              "isRest": false,
+              "measureIndex": 0,
+              "stringLineIndex": 1,
+              "x": 83.2,
+              "width": 44.8,
+              "centerX": 105.6,
+              "y": 78,
+              "startSlot": 0,
+              "widthInSlots": 2
+            },
+            {
+              "note": {
+                "string": 7,
+                "fret": 0,
+                "duration": {
+                  "base": "eighth",
+                  "dots": 0,
+                  "triplet": false
+                }
+              },
+              "isRest": false,
+              "measureIndex": 0,
+              "stringLineIndex": 0,
+              "x": 128,
+              "width": 44.8,
+              "centerX": 150.4,
+              "y": 58,
+              "startSlot": 2,
+              "widthInSlots": 2
+            },
+            {
+              "note": {
+                "string": 4,
+                "fret": 2,
+                "duration": {
+                  "base": "eighth",
+                  "dots": 0,
+                  "triplet": false
+                }
+              },
+              "isRest": false,
+              "measureIndex": 0,
+              "stringLineIndex": 3,
+              "x": 172.8,
+              "width": 44.8,
+              "centerX": 195.2,
+              "y": 118,
+              "startSlot": 4,
+              "widthInSlots": 2
+            },
+            {
+              "note": {
+                "string": 5,
+                "fret": 2,
+                "duration": {
+                  "base": "eighth",
+                  "dots": 0,
+                  "triplet": false
+                }
+              },
+              "isRest": false,
+              "measureIndex": 0,
+              "stringLineIndex": 2,
+              "x": 217.6,
+              "width": 44.8,
+              "centerX": 240,
+              "y": 98,
+              "startSlot": 6,
+              "widthInSlots": 2
+            },
+            {
+              "note": {
+                "string": 2,
+                "fret": 0,
+                "duration": {
+                  "base": "quarter",
+                  "dots": 0,
+                  "triplet": true
+                }
+              },
+              "isRest": false,
+              "measureIndex": 0,
+              "stringLineIndex": 5,
+              "x": 262.4,
+              "width": 59.73,
+              "centerX": 292.27,
+              "y": 158,
+              "startSlot": 8,
+              "widthInSlots": 2.6666666666666665
+            },
+            {
+              "note": {
+                "string": 3,
+                "fret": 0,
+                "duration": {
+                  "base": "quarter",
+                  "dots": 0,
+                  "triplet": true
+                }
+              },
+              "isRest": false,
+              "measureIndex": 0,
+              "stringLineIndex": 4,
+              "x": 322.13,
+              "width": 59.73,
+              "centerX": 352,
+              "y": 138,
+              "startSlot": 10.666666666666666,
+              "widthInSlots": 2.6666666666666665
+            }
+          ]
+        },
+        {
+          "measureIndex": 1,
+          "x": 430.4,
+          "width": 358.4,
+          "gridX": 441.6,
+          "slotWidthPx": 22.4,
+          "notes": [
+            {
+              "note": {
+                "string": 0,
+                "fret": 0,
+                "duration": {
+                  "base": "half",
+                  "dots": 0,
+                  "triplet": false
+                }
+              },
+              "isRest": false,
+              "measureIndex": 1,
+              "stringLineIndex": 7,
+              "x": 441.6,
+              "width": 179.2,
+              "centerX": 531.2,
+              "y": 198,
+              "startSlot": 0,
+              "widthInSlots": 8
+            },
+            {
+              "note": {
+                "string": 1,
+                "fret": 0,
+                "duration": {
+                  "base": "half",
+                  "dots": 0,
+                  "triplet": false
+                }
+              },
+              "isRest": false,
+              "measureIndex": 1,
+              "stringLineIndex": 6,
+              "x": 620.8,
+              "width": 179.2,
+              "centerX": 710.4,
+              "y": 178,
+              "startSlot": 8,
+              "widthInSlots": 8
+            }
+          ]
+        }
+      ],
+      "barLines": [
+        {
+          "x": 430.4,
+          "kind": "single"
+        },
+        {
+          "x": 788.8,
+          "kind": "end-thin"
+        },
+        {
+          "x": 792.8,
+          "kind": "end-thick"
+        }
+      ],
+      "repeatBarLines": [],
+      "rulerTicks": [
+        {
+          "x": 83.2,
+          "level": "beat"
+        },
+        {
+          "x": 105.6,
+          "level": "slot"
+        },
+        {
+          "x": 128,
+          "level": "subdivision"
+        },
+        {
+          "x": 150.39999999999998,
+          "level": "slot"
+        },
+        {
+          "x": 172.8,
+          "level": "beat"
+        },
+        {
+          "x": 195.2,
+          "level": "slot"
+        },
+        {
+          "x": 217.59999999999997,
+          "level": "subdivision"
+        },
+        {
+          "x": 240,
+          "level": "slot"
+        },
+        {
+          "x": 262.4,
+          "level": "beat"
+        },
+        {
+          "x": 284.8,
+          "level": "slot"
+        },
+        {
+          "x": 307.2,
+          "level": "subdivision"
+        },
+        {
+          "x": 329.59999999999997,
+          "level": "slot"
+        },
+        {
+          "x": 351.99999999999994,
+          "level": "beat"
+        },
+        {
+          "x": 374.4,
+          "level": "slot"
+        },
+        {
+          "x": 396.79999999999995,
+          "level": "subdivision"
+        },
+        {
+          "x": 419.2,
+          "level": "slot"
+        },
+        {
+          "x": 441.6,
+          "level": "beat"
+        },
+        {
+          "x": 464,
+          "level": "slot"
+        },
+        {
+          "x": 486.40000000000003,
+          "level": "subdivision"
+        },
+        {
+          "x": 508.8,
+          "level": "slot"
+        },
+        {
+          "x": 531.2,
+          "level": "beat"
+        },
+        {
+          "x": 553.6,
+          "level": "slot"
+        },
+        {
+          "x": 576,
+          "level": "subdivision"
+        },
+        {
+          "x": 598.4,
+          "level": "slot"
+        },
+        {
+          "x": 620.8,
+          "level": "beat"
+        },
+        {
+          "x": 643.2,
+          "level": "slot"
+        },
+        {
+          "x": 665.6,
+          "level": "subdivision"
+        },
+        {
+          "x": 688,
+          "level": "slot"
+        },
+        {
+          "x": 710.4,
+          "level": "beat"
+        },
+        {
+          "x": 732.8,
+          "level": "slot"
+        },
+        {
+          "x": 755.2,
+          "level": "subdivision"
+        },
+        {
+          "x": 777.6,
+          "level": "slot"
+        }
+      ],
+      "chords": [],
+      "textLines": [],
+      "textBandHeightPx": 0,
+      "rulerY": 0,
+      "chordBandY": 20,
+      "staffTopY": 58,
+      "staffBottomY": 198,
+      "beamZoneTopY": 198,
+      "beamZoneBottomY": 237,
+      "bottomY": 237
+    }
+  ]
+}"
+`;
+
+exports[`layoutTrack — golden layout snapshots > single-instrument guitar (4/4, mixed durations, rests) 1`] = `
+"{
+  "width": 1007,
+  "height": 418,
+  "stringLines": [
+    {
+      "stringIndex": 5,
+      "isDrone": false,
+      "courseIndex": null,
+      "positionInCourse": null
+    },
+    {
+      "stringIndex": 4,
+      "isDrone": false,
+      "courseIndex": null,
+      "positionInCourse": null
+    },
+    {
+      "stringIndex": 3,
+      "isDrone": false,
+      "courseIndex": null,
+      "positionInCourse": null
+    },
+    {
+      "stringIndex": 2,
+      "isDrone": false,
+      "courseIndex": null,
+      "positionInCourse": null
+    },
+    {
+      "stringIndex": 1,
+      "isDrone": false,
+      "courseIndex": null,
+      "positionInCourse": null
+    },
+    {
+      "stringIndex": 0,
+      "isDrone": false,
+      "courseIndex": null,
+      "positionInCourse": null
+    }
+  ],
+  "measureTimeSignatures": [
+    {
+      "measureIndex": 0,
+      "numerator": 4,
+      "denominator": 4
+    },
+    {
+      "measureIndex": 0,
+      "numerator": 4,
+      "denominator": 4
+    },
+    {
+      "measureIndex": 0,
+      "numerator": 4,
+      "denominator": 4
+    },
+    {
+      "measureIndex": 0,
+      "numerator": 4,
+      "denominator": 4
+    }
+  ],
+  "systems": [
+    {
+      "index": 0,
+      "isOpening": true,
+      "measures": [
+        {
+          "measureIndex": 0,
+          "x": 72,
+          "width": 358.4,
+          "gridX": 83.2,
+          "slotWidthPx": 22.4,
+          "notes": [
+            {
+              "note": {
+                "string": 5,
+                "fret": 0,
+                "duration": {
+                  "base": "quarter",
+                  "dots": 0,
+                  "triplet": false
+                }
+              },
+              "isRest": false,
+              "measureIndex": 0,
+              "stringLineIndex": 0,
+              "x": 83.2,
+              "width": 89.6,
+              "centerX": 128,
+              "y": 58,
+              "startSlot": 0,
+              "widthInSlots": 4
+            },
+            {
+              "note": {
+                "string": 4,
+                "fret": 1,
+                "duration": {
+                  "base": "quarter",
+                  "dots": 0,
+                  "triplet": false
+                }
+              },
+              "isRest": false,
+              "measureIndex": 0,
+              "stringLineIndex": 1,
+              "x": 172.8,
+              "width": 89.6,
+              "centerX": 217.6,
+              "y": 78,
+              "startSlot": 4,
+              "widthInSlots": 4
+            },
+            {
+              "note": {
+                "string": 3,
+                "fret": 2,
+                "duration": {
+                  "base": "eighth",
+                  "dots": 0,
+                  "triplet": false
+                }
+              },
+              "isRest": false,
+              "measureIndex": 0,
+              "stringLineIndex": 2,
+              "x": 262.4,
+              "width": 44.8,
+              "centerX": 284.8,
+              "y": 98,
+              "startSlot": 8,
+              "widthInSlots": 2
+            },
+            {
+              "note": {
+                "string": 3,
+                "fret": 3,
+                "duration": {
+                  "base": "eighth",
+                  "dots": 0,
+                  "triplet": false
+                }
+              },
+              "isRest": false,
+              "measureIndex": 0,
+              "stringLineIndex": 2,
+              "x": 307.2,
+              "width": 44.8,
+              "centerX": 329.6,
+              "y": 98,
+              "startSlot": 10,
+              "widthInSlots": 2
+            },
+            {
+              "note": {
+                "string": 0,
+                "fret": -1,
+                "duration": {
+                  "base": "quarter",
+                  "dots": 0,
+                  "triplet": false
+                }
+              },
+              "isRest": true,
+              "measureIndex": 0,
+              "stringLineIndex": null,
+              "x": 352,
+              "width": 89.6,
+              "centerX": 396.8,
+              "y": 108,
+              "startSlot": 12,
+              "widthInSlots": 4
+            }
+          ]
+        },
+        {
+          "measureIndex": 1,
+          "x": 430.4,
+          "width": 358.4,
+          "gridX": 441.6,
+          "slotWidthPx": 22.4,
+          "notes": [
+            {
+              "note": {
+                "string": 5,
+                "fret": 0,
+                "duration": {
+                  "base": "quarter",
+                  "dots": 1,
+                  "triplet": false
+                }
+              },
+              "isRest": false,
+              "measureIndex": 1,
+              "stringLineIndex": 0,
+              "x": 441.6,
+              "width": 134.4,
+              "centerX": 508.8,
+              "y": 58,
+              "startSlot": 0,
+              "widthInSlots": 6
+            },
+            {
+              "note": {
+                "string": 4,
+                "fret": 1,
+                "duration": {
+                  "base": "eighth",
+                  "dots": 0,
+                  "triplet": false
+                }
+              },
+              "isRest": false,
+              "measureIndex": 1,
+              "stringLineIndex": 1,
+              "x": 576,
+              "width": 44.8,
+              "centerX": 598.4,
+              "y": 78,
+              "startSlot": 6,
+              "widthInSlots": 2
+            },
+            {
+              "note": {
+                "string": 3,
+                "fret": 2,
+                "duration": {
+                  "base": "eighth",
+                  "dots": 0,
+                  "triplet": false
+                }
+              },
+              "isRest": false,
+              "measureIndex": 1,
+              "stringLineIndex": 2,
+              "x": 620.8,
+              "width": 44.8,
+              "centerX": 643.2,
+              "y": 98,
+              "startSlot": 8,
+              "widthInSlots": 2
+            },
+            {
+              "note": {
+                "string": 3,
+                "fret": 3,
+                "duration": {
+                  "base": "eighth",
+                  "dots": 0,
+                  "triplet": false
+                }
+              },
+              "isRest": false,
+              "measureIndex": 1,
+              "stringLineIndex": 2,
+              "x": 665.6,
+              "width": 44.8,
+              "centerX": 688,
+              "y": 98,
+              "startSlot": 10,
+              "widthInSlots": 2
+            },
+            {
+              "note": {
+                "string": 2,
+                "fret": 0,
+                "duration": {
+                  "base": "eighth",
+                  "dots": 0,
+                  "triplet": false
+                }
+              },
+              "isRest": false,
+              "measureIndex": 1,
+              "stringLineIndex": 3,
+              "x": 710.4,
+              "width": 44.8,
+              "centerX": 732.8,
+              "y": 118,
+              "startSlot": 12,
+              "widthInSlots": 2
+            }
+          ]
+        }
+      ],
+      "barLines": [
+        {
+          "x": 430.4,
+          "kind": "single"
+        }
+      ],
+      "repeatBarLines": [],
+      "rulerTicks": [
+        {
+          "x": 83.2,
+          "level": "beat"
+        },
+        {
+          "x": 105.6,
+          "level": "slot"
+        },
+        {
+          "x": 128,
+          "level": "subdivision"
+        },
+        {
+          "x": 150.39999999999998,
+          "level": "slot"
+        },
+        {
+          "x": 172.8,
+          "level": "beat"
+        },
+        {
+          "x": 195.2,
+          "level": "slot"
+        },
+        {
+          "x": 217.59999999999997,
+          "level": "subdivision"
+        },
+        {
+          "x": 240,
+          "level": "slot"
+        },
+        {
+          "x": 262.4,
+          "level": "beat"
+        },
+        {
+          "x": 284.8,
+          "level": "slot"
+        },
+        {
+          "x": 307.2,
+          "level": "subdivision"
+        },
+        {
+          "x": 329.59999999999997,
+          "level": "slot"
+        },
+        {
+          "x": 351.99999999999994,
+          "level": "beat"
+        },
+        {
+          "x": 374.4,
+          "level": "slot"
+        },
+        {
+          "x": 396.79999999999995,
+          "level": "subdivision"
+        },
+        {
+          "x": 419.2,
+          "level": "slot"
+        },
+        {
+          "x": 441.6,
+          "level": "beat"
+        },
+        {
+          "x": 464,
+          "level": "slot"
+        },
+        {
+          "x": 486.40000000000003,
+          "level": "subdivision"
+        },
+        {
+          "x": 508.8,
+          "level": "slot"
+        },
+        {
+          "x": 531.2,
+          "level": "beat"
+        },
+        {
+          "x": 553.6,
+          "level": "slot"
+        },
+        {
+          "x": 576,
+          "level": "subdivision"
+        },
+        {
+          "x": 598.4,
+          "level": "slot"
+        },
+        {
+          "x": 620.8,
+          "level": "beat"
+        },
+        {
+          "x": 643.2,
+          "level": "slot"
+        },
+        {
+          "x": 665.6,
+          "level": "subdivision"
+        },
+        {
+          "x": 688,
+          "level": "slot"
+        },
+        {
+          "x": 710.4,
+          "level": "beat"
+        },
+        {
+          "x": 732.8,
+          "level": "slot"
+        },
+        {
+          "x": 755.2,
+          "level": "subdivision"
+        },
+        {
+          "x": 777.6,
+          "level": "slot"
+        }
+      ],
+      "chords": [],
+      "textLines": [],
+      "textBandHeightPx": 0,
+      "rulerY": 0,
+      "chordBandY": 20,
+      "staffTopY": 58,
+      "staffBottomY": 158,
+      "beamZoneTopY": 158,
+      "beamZoneBottomY": 197,
+      "bottomY": 197
+    },
+    {
+      "index": 1,
+      "isOpening": false,
+      "measures": [
+        {
+          "measureIndex": 2,
+          "x": 72,
+          "width": 358.4,
+          "gridX": 83.2,
+          "slotWidthPx": 22.4,
+          "notes": [
+            {
+              "note": {
+                "string": 5,
+                "fret": 0,
+                "duration": {
+                  "base": "quarter",
+                  "dots": 0,
+                  "triplet": false
+                }
+              },
+              "isRest": false,
+              "measureIndex": 2,
+              "stringLineIndex": 0,
+              "x": 83.2,
+              "width": 89.6,
+              "centerX": 128,
+              "y": 279,
+              "startSlot": 0,
+              "widthInSlots": 4
+            },
+            {
+              "note": {
+                "string": 4,
+                "fret": 1,
+                "duration": {
+                  "base": "quarter",
+                  "dots": 0,
+                  "triplet": false
+                }
+              },
+              "isRest": false,
+              "measureIndex": 2,
+              "stringLineIndex": 1,
+              "x": 172.8,
+              "width": 89.6,
+              "centerX": 217.6,
+              "y": 299,
+              "startSlot": 4,
+              "widthInSlots": 4
+            },
+            {
+              "note": {
+                "string": 3,
+                "fret": 2,
+                "duration": {
+                  "base": "eighth",
+                  "dots": 0,
+                  "triplet": false
+                }
+              },
+              "isRest": false,
+              "measureIndex": 2,
+              "stringLineIndex": 2,
+              "x": 262.4,
+              "width": 44.8,
+              "centerX": 284.8,
+              "y": 319,
+              "startSlot": 8,
+              "widthInSlots": 2
+            },
+            {
+              "note": {
+                "string": 3,
+                "fret": 3,
+                "duration": {
+                  "base": "eighth",
+                  "dots": 0,
+                  "triplet": false
+                }
+              },
+              "isRest": false,
+              "measureIndex": 2,
+              "stringLineIndex": 2,
+              "x": 307.2,
+              "width": 44.8,
+              "centerX": 329.6,
+              "y": 319,
+              "startSlot": 10,
+              "widthInSlots": 2
+            },
+            {
+              "note": {
+                "string": 0,
+                "fret": -1,
+                "duration": {
+                  "base": "quarter",
+                  "dots": 0,
+                  "triplet": false
+                }
+              },
+              "isRest": true,
+              "measureIndex": 2,
+              "stringLineIndex": null,
+              "x": 352,
+              "width": 89.6,
+              "centerX": 396.8,
+              "y": 329,
+              "startSlot": 12,
+              "widthInSlots": 4
+            }
+          ]
+        },
+        {
+          "measureIndex": 3,
+          "x": 430.4,
+          "width": 358.4,
+          "gridX": 441.6,
+          "slotWidthPx": 22.4,
+          "notes": [
+            {
+              "note": {
+                "string": 5,
+                "fret": 0,
+                "duration": {
+                  "base": "quarter",
+                  "dots": 1,
+                  "triplet": false
+                }
+              },
+              "isRest": false,
+              "measureIndex": 3,
+              "stringLineIndex": 0,
+              "x": 441.6,
+              "width": 134.4,
+              "centerX": 508.8,
+              "y": 279,
+              "startSlot": 0,
+              "widthInSlots": 6
+            },
+            {
+              "note": {
+                "string": 4,
+                "fret": 1,
+                "duration": {
+                  "base": "eighth",
+                  "dots": 0,
+                  "triplet": false
+                }
+              },
+              "isRest": false,
+              "measureIndex": 3,
+              "stringLineIndex": 1,
+              "x": 576,
+              "width": 44.8,
+              "centerX": 598.4,
+              "y": 299,
+              "startSlot": 6,
+              "widthInSlots": 2
+            },
+            {
+              "note": {
+                "string": 3,
+                "fret": 2,
+                "duration": {
+                  "base": "eighth",
+                  "dots": 0,
+                  "triplet": false
+                }
+              },
+              "isRest": false,
+              "measureIndex": 3,
+              "stringLineIndex": 2,
+              "x": 620.8,
+              "width": 44.8,
+              "centerX": 643.2,
+              "y": 319,
+              "startSlot": 8,
+              "widthInSlots": 2
+            },
+            {
+              "note": {
+                "string": 3,
+                "fret": 3,
+                "duration": {
+                  "base": "eighth",
+                  "dots": 0,
+                  "triplet": false
+                }
+              },
+              "isRest": false,
+              "measureIndex": 3,
+              "stringLineIndex": 2,
+              "x": 665.6,
+              "width": 44.8,
+              "centerX": 688,
+              "y": 319,
+              "startSlot": 10,
+              "widthInSlots": 2
+            },
+            {
+              "note": {
+                "string": 2,
+                "fret": 0,
+                "duration": {
+                  "base": "eighth",
+                  "dots": 0,
+                  "triplet": false
+                }
+              },
+              "isRest": false,
+              "measureIndex": 3,
+              "stringLineIndex": 3,
+              "x": 710.4,
+              "width": 44.8,
+              "centerX": 732.8,
+              "y": 339,
+              "startSlot": 12,
+              "widthInSlots": 2
+            }
+          ]
+        }
+      ],
+      "barLines": [
+        {
+          "x": 72,
+          "kind": "system-start"
+        },
+        {
+          "x": 430.4,
+          "kind": "single"
+        },
+        {
+          "x": 788.8,
+          "kind": "end-thin"
+        },
+        {
+          "x": 792.8,
+          "kind": "end-thick"
+        }
+      ],
+      "repeatBarLines": [],
+      "rulerTicks": [
+        {
+          "x": 83.2,
+          "level": "beat"
+        },
+        {
+          "x": 105.6,
+          "level": "slot"
+        },
+        {
+          "x": 128,
+          "level": "subdivision"
+        },
+        {
+          "x": 150.39999999999998,
+          "level": "slot"
+        },
+        {
+          "x": 172.8,
+          "level": "beat"
+        },
+        {
+          "x": 195.2,
+          "level": "slot"
+        },
+        {
+          "x": 217.59999999999997,
+          "level": "subdivision"
+        },
+        {
+          "x": 240,
+          "level": "slot"
+        },
+        {
+          "x": 262.4,
+          "level": "beat"
+        },
+        {
+          "x": 284.8,
+          "level": "slot"
+        },
+        {
+          "x": 307.2,
+          "level": "subdivision"
+        },
+        {
+          "x": 329.59999999999997,
+          "level": "slot"
+        },
+        {
+          "x": 351.99999999999994,
+          "level": "beat"
+        },
+        {
+          "x": 374.4,
+          "level": "slot"
+        },
+        {
+          "x": 396.79999999999995,
+          "level": "subdivision"
+        },
+        {
+          "x": 419.2,
+          "level": "slot"
+        },
+        {
+          "x": 441.6,
+          "level": "beat"
+        },
+        {
+          "x": 464,
+          "level": "slot"
+        },
+        {
+          "x": 486.40000000000003,
+          "level": "subdivision"
+        },
+        {
+          "x": 508.8,
+          "level": "slot"
+        },
+        {
+          "x": 531.2,
+          "level": "beat"
+        },
+        {
+          "x": 553.6,
+          "level": "slot"
+        },
+        {
+          "x": 576,
+          "level": "subdivision"
+        },
+        {
+          "x": 598.4,
+          "level": "slot"
+        },
+        {
+          "x": 620.8,
+          "level": "beat"
+        },
+        {
+          "x": 643.2,
+          "level": "slot"
+        },
+        {
+          "x": 665.6,
+          "level": "subdivision"
+        },
+        {
+          "x": 688,
+          "level": "slot"
+        },
+        {
+          "x": 710.4,
+          "level": "beat"
+        },
+        {
+          "x": 732.8,
+          "level": "slot"
+        },
+        {
+          "x": 755.2,
+          "level": "subdivision"
+        },
+        {
+          "x": 777.6,
+          "level": "slot"
+        }
+      ],
+      "chords": [],
+      "textLines": [],
+      "textBandHeightPx": 0,
+      "rulerY": 221,
+      "chordBandY": 241,
+      "staffTopY": 279,
+      "staffBottomY": 379,
+      "beamZoneTopY": 379,
+      "beamZoneBottomY": 418,
+      "bottomY": 418
+    }
+  ]
+}"
+`;

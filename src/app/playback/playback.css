@@ -1,0 +1,124 @@
+/**
+ * Playback lane styles (P4.1; mini-spec: "playback.css owned by this
+ * lane — app.css untouched").
+ *
+ * Scope: the status-bar transport block only. Everything is scoped
+ * under `.statusbar .transport` so the lane cannot leak into the
+ * toolbar/sidebar chrome. The values mirror the mockup's status-bar
+ * transport (mockup/index.html ~lines 2332-2410 + its .tool rules):
+ * flat buttons — transparent until hover, 7px radius, tight 3px 8px
+ * padding inside the transport group — with the pressed state taking
+ * the accent (the app's global button[aria-pressed='true'] rule
+ * already carries background + border; this file adds the accent
+ * text color the mockup's .on state has).
+ *
+ * Geometry note (05 F12: pixel values are illustrative): the mockup
+ * is the VISUAL AUTHORITY for the transport block, so its values are
+ * mirrored here rather than re-invented.
+ */
+
+.statusbar .transport {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.statusbar .transport button {
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  padding: 3px 8px;
+  font-size: 13px;
+  color: var(--text);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.statusbar .transport button:not(:disabled):hover {
+  background: var(--panel2);
+  border-color: var(--border);
+}
+
+/* The mockup's .on state: accent text on the pressed chrome (the
+   global aria-pressed rule already supplies background + border). */
+.statusbar .transport button[aria-pressed='true'] {
+  color: var(--accent);
+}
+
+/* The mockup's #btn-play: a fixed-width glyph cell so ▶/⏸ swaps never
+   shift the group. */
+.statusbar .transport .transport-play {
+  min-width: 34px;
+  text-align: center;
+}
+
+/* Metronome + loop carry inline-sized SVGs (mockup markup); the
+   fallback keeps them inline-aligned if the inline style is ever
+   dropped. */
+.statusbar .transport button svg {
+  width: 14px;
+  height: 13px;
+  vertical-align: -1px;
+}
+
+/* FR-7.2 phone width: the statusbar's other controls get their touch
+   targets back at <=700px (app.css); the transport joins them. */
+@media (max-width: 700px) {
+  .statusbar .transport button {
+    min-height: 36px;
+    min-width: 36px;
+  }
+}
+
+/* --- Playhead overlay (P4.2) ----------------------------------------
+   Owner contract: the position indicator ticks along with the playing
+   audio and is present/visible ONLY while the transport plays. The
+   MOUNT gate (no element in the DOM when stopped) lives in
+   EditorCanvas/PlayheadOverlay — these styles are purely visual, and
+   app.css stays untouched (lane rule). The one rule the overlay needs
+   on foreign territory is the wrapper's containing block, scoped
+   below.
+
+   AUTO-SCROLL (P4 follow-up): the same rAF loop that moves the line
+   feeds resolveAutoScroll() (render/autoScroll.ts) and assigns the
+   scroller's scroll offsets INSTANTLY per frame. Deliberately NO
+   scroll-behavior/scroll-smooth override here: a smooth scroll
+   restarted every frame fights the previous animation (the viewport
+   lags the ticking playhead and jitters) — instant assignment follows
+   the line 1:1. The 32px lead margin exceeds the sticky ruler's 20px
+   lid, so a vertically anchored staff band clears the ruler. */
+
+.canvas-scroll {
+  /* The playhead overlay's containing block (its position:absolute
+     resolves here). Safe for the existing chrome: the sticky ruler's
+     containing block was ALREADY this wrapper (nearest block-container
+     ancestor — sticky follows the static rule), and the context menu /
+     dialogs are position:fixed (viewport-anchored, unaffected). */
+  position: relative;
+}
+
+.playhead-line {
+  position: absolute;
+  top: 0;
+  left: 0;
+  /* Centered on the resolved x: the transform places the element's
+     left edge, half the width rides back so the line sits ON the
+     position (the 1px cursor-line precedent). */
+  margin-left: -1px;
+  width: 2px;
+  /* Height + transform are written by the rAF loop (the current
+     system's staff band + the ticking x). Height starts at 0 and
+     visibility starts hidden: the element never flashes at the origin
+     before the first frame resolves a real position. */
+  height: 0;
+  visibility: hidden;
+  /* Mockup-consistent accent (the editor's selection/cursor accents
+     ride the same token — FR-7.3 theme tokens follow both themes). */
+  background: var(--accent);
+  border-radius: 1px;
+  /* Depth cue under the sticky ruler lid (z-index 5): above the
+     score, below the chrome. */
+  z-index: 4;
+  pointer-events: none;
+}

@@ -1,0 +1,252 @@
+{
+  "id": "p3-demo-showcase-0001",
+  "title": "P3 Showcase — Techniques",
+  "document": {
+    "tempo": [
+      {
+        "measureIndex": 0,
+        "bpm": 120
+      }
+    ],
+    "timeSignatures": [
+      {
+        "measureIndex": 0,
+        "numerator": 4,
+        "denominator": 4
+      }
+    ],
+    "tracks": [
+      {
+        "id": "showcase-techniques-guitar",
+        "name": "Techniques (Guitar Standard E)",
+        "instrument": {
+          "kind": "fretted",
+          "instrumentId": "guitar",
+          "tuning": {
+            "strings": [40, 45, 50, 55, 59, 64],
+            "names": ["E", "A", "D", "G", "B", "E"]
+          }
+        },
+        "connected": true,
+        "measures": [
+          {
+            "clef": "tab",
+            "voices": [
+              {
+                "notes": [
+                  {
+                    "string": 2,
+                    "fret": 0,
+                    "duration": {
+                      "base": "quarter",
+                      "dots": 0,
+                      "triplet": false
+                    }
+                  },
+                  {
+                    "string": 2,
+                    "fret": 2,
+                    "duration": {
+                      "base": "quarter",
+                      "dots": 0,
+                      "triplet": false
+                    },
+                    "effect": {
+                      "type": "hammer-on"
+                    }
+                  },
+                  {
+                    "string": 4,
+                    "fret": 3,
+                    "duration": {
+                      "base": "quarter",
+                      "dots": 0,
+                      "triplet": false
+                    }
+                  },
+                  {
+                    "string": 4,
+                    "fret": 0,
+                    "duration": {
+                      "base": "quarter",
+                      "dots": 0,
+                      "triplet": false
+                    },
+                    "effect": {
+                      "type": "pull-off"
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "clef": "tab",
+            "voices": [
+              {
+                "notes": [
+                  {
+                    "string": 0,
+                    "fret": 0,
+                    "duration": {
+                      "base": "quarter",
+                      "dots": 0,
+                      "triplet": false
+                    }
+                  },
+                  {
+                    "string": 3,
+                    "fret": 5,
+                    "duration": {
+                      "base": "quarter",
+                      "dots": 0,
+                      "triplet": false
+                    },
+                    "effect": {
+                      "type": "slide"
+                    }
+                  },
+                  {
+                    "string": 5,
+                    "fret": 2,
+                    "duration": {
+                      "base": "quarter",
+                      "dots": 0,
+                      "triplet": false
+                    }
+                  },
+                  {
+                    "string": 5,
+                    "fret": 0,
+                    "duration": {
+                      "base": "quarter",
+                      "dots": 0,
+                      "triplet": false
+                    },
+                    "effect": {
+                      "type": "slide"
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "clef": "tab",
+            "voices": [
+              {
+                "notes": [
+                  {
+                    "string": 1,
+                    "fret": 2,
+                    "duration": {
+                      "base": "quarter",
+                      "dots": 0,
+                      "triplet": false
+                    },
+                    "effect": {
+                      "type": "bend",
+                      "value": 0.5
+                    }
+                  },
+                  {
+                    "string": 2,
+                    "fret": 2,
+                    "duration": {
+                      "base": "quarter",
+                      "dots": 0,
+                      "triplet": false
+                    },
+                    "effect": {
+                      "type": "bend-release",
+                      "value": 0.25
+                    }
+                  },
+                  {
+                    "string": 3,
+                    "fret": 5,
+                    "duration": {
+                      "base": "quarter",
+                      "dots": 0,
+                      "triplet": false
+                    },
+                    "effect": {
+                      "type": "bend",
+                      "value": 1
+                    }
+                  },
+                  {
+                    "string": 3,
+                    "fret": 5,
+                    "duration": {
+                      "base": "quarter",
+                      "dots": 0,
+                      "triplet": false
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "clef": "tab",
+            "voices": [
+              {
+                "notes": [
+                  {
+                    "string": 4,
+                    "fret": 0,
+                    "duration": {
+                      "base": "quarter",
+                      "dots": 0,
+                      "triplet": false
+                    },
+                    "effect": {
+                      "type": "vibrato"
+                    }
+                  },
+                  {
+                    "string": 4,
+                    "fret": 5,
+                    "duration": {
+                      "base": "quarter",
+                      "dots": 0,
+                      "triplet": false
+                    },
+                    "effect": {
+                      "type": "natural-harmonic"
+                    }
+                  },
+                  {
+                    "string": 2,
+                    "fret": 2,
+                    "duration": {
+                      "base": "quarter",
+                      "dots": 0,
+                      "triplet": false
+                    },
+                    "effect": {
+                      "type": "palm-mute"
+                    }
+                  },
+                  {
+                    "string": 1,
+                    "fret": 2,
+                    "duration": {
+                      "base": "quarter",
+                      "dots": 0,
+                      "triplet": false
+                    },
+                    "effect": {
+                      "type": "tremolo-bar"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

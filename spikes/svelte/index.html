@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>P0.1 spike — Svelte</title>
+    <style>
+      body {
+        font-family: monospace;
+        margin: 16px;
+      }
+      #tab text {
+        font: 14px monospace;
+        cursor: pointer;
+        user-select: none;
+      }
+      #tab text.sel {
+        fill: #c00;
+        font-weight: bold;
+      }
+      #status {
+        margin-top: 10px;
+        color: #555;
+      }
+      #ctx {
+        position: fixed;
+        z-index: 10;
+        background: #fff;
+        border: 1px solid #888;
+        box-shadow: 2px 2px 6px rgba(0, 0, 0, 0.25);
+      }
+      #ctx button {
+        display: block;
+        width: 100%;
+        border: 0;
+        background: none;
+        padding: 6px 18px;
+        font: 13px monospace;
+        text-align: left;
+        cursor: pointer;
+      }
+      #ctx button:hover {
+        background: #eee;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="app"></div>
+    <script type="module" src="/main.js"></script>
+  </body>
+</html>

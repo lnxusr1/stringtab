@@ -1,0 +1,3438 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>StringTab — UI mockup (static)</title>
+    <!--
+  StringTab UI mockup — static, self-contained, no dependencies.
+  Screens map to specs/05-feature-specifications.md:
+    Editor     -> F3 (note entry, rendering, techniques), F5 (multi-track), F8 (instruments/courses), F11 (chords)
+    Library    -> F1.2 (song list, search/sort, sync status FR-1.2.3), F2 (.tef import/export)
+    Learn view -> F10.2 (read-only shared tab, .tef download FR-10.2.3)
+    Sign in    -> F1.1 (accounts, username rules, email verification, password policy FR-1.1.7)
+    Share      -> F10.1 (public toggle, share-to-user, per-song download toggle FR-10.1.3)
+  Theme toggle demonstrates FR-7.3 (dark/light). Colors are placeholder — not spec'd.
+-->
+    <style>
+      * {
+        box-sizing: border-box;
+        margin: 0;
+      }
+      :root[data-theme='dark'] {
+        --bg: #0e131b;
+        --panel: #161d29;
+        --panel2: #1d2634;
+        --border: #2a3547;
+        --text: #e8ecf3;
+        --muted: #93a0b4;
+        --accent: #f59e0b;
+        --accent-ink: #1a1206;
+        --paper: #111826;
+        --line: #5b6b82;
+        --fret: #e3e9f2;
+        --ok: #34d399;
+        --warn: #fbbf24;
+        --danger: #f87171;
+        --info: #38bdf8;
+        --shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+      }
+      :root[data-theme='light'] {
+        --bg: #eef1f5;
+        --panel: #ffffff;
+        --panel2: #f3f5f9;
+        --border: #d7dde6;
+        --text: #1c2430;
+        --muted: #5b6b82;
+        --accent: #d97706;
+        --accent-ink: #fff7ea;
+        --paper: #fbfcfe;
+        --line: #93a1b3;
+        --fret: #243040;
+        --ok: #059669;
+        --warn: #b45309;
+        --danger: #dc2626;
+        --info: #0284c7;
+        --shadow: 0 10px 30px rgba(30, 41, 59, 0.18);
+      }
+      body {
+        font-family:
+          system-ui,
+          -apple-system,
+          'Segoe UI',
+          Roboto,
+          sans-serif;
+        background: var(--bg);
+        color: var(--text);
+        font-size: 14px;
+        height: 100vh;
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+        user-select: none;
+        -webkit-user-select: none;
+      }
+      /* real text fields stay selectable; so does the share-URL footnote */
+      .inp,
+      input,
+      select,
+      textarea,
+      .footnote {
+        user-select: text;
+        -webkit-user-select: text;
+      }
+      button {
+        font: inherit;
+      }
+
+      /* ---- mock harness strip (NOT part of the app) ---- */
+      .mockbar {
+        position: sticky;
+        top: 0;
+        z-index: 100;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: wrap;
+        background: #0b0e14;
+        color: #cbd5e1;
+        border-bottom: 1px dashed #334155;
+        padding: 7px 14px;
+        font-size: 12px;
+      }
+      .mockbar .tag {
+        color: #64748b;
+        margin-right: 6px;
+      }
+      .mockbar button {
+        background: #1e293b;
+        color: #cbd5e1;
+        border: 1px solid #334155;
+        border-radius: 7px;
+        padding: 4px 10px;
+        cursor: pointer;
+        font-size: 12px;
+      }
+      .mockbar button.on {
+        background: #f59e0b;
+        color: #1a1206;
+        border-color: #f59e0b;
+        font-weight: 600;
+      }
+      .mockbar .spacer {
+        flex: 1;
+      }
+
+      /* ---- shared chrome ---- */
+      .screen {
+        display: none;
+      }
+      .screen.active {
+        display: block;
+        flex: 1;
+        min-height: 0;
+        overflow: auto;
+      }
+      .screen.active[data-screen='editor'] {
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+      }
+      .appbar {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 10px 18px;
+        background: var(--panel);
+        border-bottom: 1px solid var(--border);
+        position: relative;
+      }
+      .songpop {
+        position: absolute;
+        top: calc(100% + 6px);
+        left: 0;
+        z-index: 30;
+        width: 280px;
+        background: var(--panel);
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        box-shadow: var(--shadow);
+        padding: 6px;
+        display: none;
+      }
+      .songpop.open {
+        display: block;
+      }
+      .songpop .sh {
+        font-size: 10px;
+        font-weight: 700;
+        letter-spacing: 0.6px;
+        text-transform: uppercase;
+        color: var(--muted);
+        padding: 6px 10px 4px;
+      }
+      .songpop .sh.sep {
+        border-top: 1px solid var(--border);
+        margin-top: 4px;
+        padding-top: 8px;
+      }
+      .songpop button {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        gap: 8px;
+        width: 100%;
+        background: transparent;
+        border: none;
+        color: var(--text);
+        padding: 7px 10px;
+        border-radius: 7px;
+        cursor: pointer;
+        font-size: 13px;
+        text-align: left;
+      }
+      .songpop button:hover {
+        background: var(--panel2);
+      }
+      .songpop .meta {
+        color: var(--muted);
+        font-size: 11px;
+        white-space: nowrap;
+      }
+      .measurepop {
+        width: 210px;
+      }
+      .songpop button.danger {
+        color: var(--danger);
+      }
+      /* print: sheet only — chrome hidden, light palette */
+      @media print {
+        .mockbar,
+        .appbar,
+        .toolbar,
+        .sidebar,
+        .statusbar,
+        .ro-banner,
+        .ctxmenu,
+        .fretfly,
+        .songpop,
+        .cursorline,
+        .ruler {
+          display: none !important;
+        }
+        html,
+        body {
+          background: #fff !important;
+          height: auto !important;
+          overflow: visible !important;
+        }
+        :root {
+          --bg: #fff !important;
+          --panel: #fff !important;
+          --panel2: #fff !important;
+          --border: #888 !important;
+          --text: #000 !important;
+          --muted: #333 !important;
+          --paper: #fff !important;
+          --fret: #000 !important;
+          --line: #444 !important;
+          --accent: #000 !important;
+          --accent-ink: #fff !important;
+          --ok: #000 !important;
+          --warn: #000 !important;
+          --info: #000 !important;
+          --shadow: none !important;
+        }
+        .screen {
+          display: block !important;
+        }
+        .editorbody {
+          display: block !important;
+        }
+        .scorecol {
+          width: 100% !important;
+        }
+        .score {
+          overflow: visible !important;
+        }
+        .trackpanel {
+          display: block !important;
+        }
+      }
+      .dlgo {
+        position: fixed;
+        inset: 0;
+        background: color-mix(in srgb, var(--bg) 70%, transparent);
+        display: none;
+        align-items: center;
+        justify-content: center;
+        z-index: 60;
+      }
+      .dlgo.open {
+        display: flex;
+      }
+      .dropzone {
+        position: fixed;
+        inset: 12px;
+        display: none;
+        align-items: center;
+        justify-content: center;
+        background: color-mix(in srgb, var(--bg) 82%, transparent);
+        border: 2px dashed var(--accent);
+        border-radius: 12px;
+        font-size: 18px;
+        z-index: 70;
+        pointer-events: none;
+      }
+      .dropzone.on {
+        display: flex;
+      }
+      .backpill {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        background: var(--panel2);
+        border: 1px solid var(--border);
+        border-radius: 999px;
+        color: var(--text);
+        padding: 5px 14px;
+        font-size: 12px;
+        cursor: pointer;
+        margin: 0 0 14px;
+      }
+      .backpill:hover {
+        border-color: var(--accent);
+        color: var(--accent);
+      }
+      .logo {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-weight: 700;
+        font-size: 16px;
+        letter-spacing: 0.2px;
+      }
+      .logo svg {
+        width: 20px;
+        height: 20px;
+        fill: var(--accent);
+      }
+      .appbar .grow {
+        flex: 1;
+      }
+      .pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 12px;
+        padding: 4px 10px;
+        border-radius: 999px;
+        border: 1px solid var(--border);
+        background: var(--panel2);
+        color: var(--muted);
+      }
+      .pill.ok {
+        color: var(--ok);
+        border-color: color-mix(in srgb, var(--ok) 40%, transparent);
+      }
+      .pill.warn {
+        color: var(--warn);
+        border-color: color-mix(in srgb, var(--warn) 40%, transparent);
+      }
+      .dot {
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: currentColor;
+        display: inline-block;
+      }
+      .avatar {
+        width: 28px;
+        height: 28px;
+        border-radius: 50%;
+        background: var(--accent);
+        color: var(--accent-ink);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 700;
+        font-size: 12px;
+      }
+      .btn {
+        background: var(--panel2);
+        border: 1px solid var(--border);
+        color: var(--text);
+        padding: 6px 12px;
+        border-radius: 8px;
+        cursor: pointer;
+        font-size: 13px;
+      }
+      .btn:hover {
+        border-color: var(--muted);
+      }
+      .btn.primary {
+        background: var(--accent);
+        border-color: transparent;
+        color: var(--accent-ink);
+        font-weight: 600;
+      }
+      .btn.ghost {
+        background: transparent;
+      }
+      .btn.sm {
+        padding: 3px 9px;
+        font-size: 12px;
+        border-radius: 7px;
+      }
+      .btn[disabled] {
+        opacity: 0.45;
+        cursor: not-allowed;
+      }
+      .inp {
+        background: var(--panel2);
+        border: 1px solid var(--border);
+        color: var(--text);
+        border-radius: 8px;
+        padding: 7px 10px;
+        font: inherit;
+        width: 100%;
+      }
+      .inp:focus {
+        outline: 2px solid var(--accent);
+        outline-offset: -1px;
+      }
+      .muted {
+        color: var(--muted);
+      }
+      .chip {
+        display: inline-block;
+        font-size: 11px;
+        font-weight: 600;
+        padding: 2px 9px;
+        border-radius: 999px;
+      }
+      .chip.gtr {
+        background: rgba(245, 158, 11, 0.16);
+        color: #f59e0b;
+      }
+      .chip.bass {
+        background: rgba(167, 139, 250, 0.16);
+        color: #a78bfa;
+      }
+      .chip.mnd {
+        background: rgba(45, 212, 191, 0.16);
+        color: #2dd4bf;
+      }
+      .chip.bnjo {
+        background: rgba(251, 113, 133, 0.16);
+        color: #fb7185;
+      }
+      .badge {
+        display: inline-block;
+        font-size: 11px;
+        font-weight: 600;
+        padding: 2px 8px;
+        border-radius: 999px;
+        border: 1px solid;
+      }
+      .badge.public {
+        color: var(--ok);
+        border-color: color-mix(in srgb, var(--ok) 45%, transparent);
+      }
+      .badge.shared {
+        color: var(--info);
+        border-color: color-mix(in srgb, var(--info) 45%, transparent);
+      }
+      .badge.private {
+        color: var(--muted);
+        border-color: var(--border);
+      }
+
+      /* ---- editor ---- */
+      .toolbar {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        flex-wrap: wrap;
+        padding: 8px 14px;
+        background: var(--panel);
+        border-bottom: 1px solid var(--border);
+      }
+      .toolbar > .sep {
+        width: 1px;
+        height: 22px;
+        background: var(--border);
+        margin: 0 6px;
+      }
+      .tool {
+        background: transparent;
+        border: 1px solid transparent;
+        color: var(--text);
+        border-radius: 7px;
+        padding: 5px 9px;
+        cursor: pointer;
+        font-size: 13px;
+      }
+      .tool:hover {
+        background: var(--panel2);
+        border-color: var(--border);
+      }
+      .tool.on {
+        background: var(--panel2);
+        border-color: var(--accent);
+        color: var(--accent);
+      }
+      .tool svg {
+        width: 14px;
+        height: 10px;
+        vertical-align: -1px;
+        margin-right: 3px;
+      }
+      .editorbody {
+        display: flex;
+        align-items: stretch;
+        flex: 1;
+        min-height: 0;
+      }
+      .editorbody.no-side .sidebar {
+        display: none;
+      }
+      .sidebar {
+        flex: 0 0 252px;
+        border-right: 1px solid var(--border);
+        background: var(--panel);
+        padding: 14px;
+        display: flex;
+        flex-direction: column;
+        gap: 18px;
+        overflow-y: auto;
+      }
+      .side-h {
+        font-size: 11px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.8px;
+        color: var(--muted);
+        margin-bottom: 8px;
+      }
+      .trackrow {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 8px 9px;
+        border: 1px solid var(--border);
+        border-radius: 9px;
+        margin-bottom: 7px;
+        background: var(--panel2);
+      }
+      .trackrow.active {
+        border-color: var(--accent);
+        box-shadow: 0 0 0 1px var(--accent);
+      }
+      .trackrow .tname {
+        font-weight: 600;
+        font-size: 13px;
+      }
+      .trackrow .ttune {
+        font-size: 11px;
+        color: var(--muted);
+      }
+      .trackrow .grow {
+        flex: 1;
+      }
+      .sm-btn {
+        width: 24px;
+        height: 22px;
+        border-radius: 6px;
+        border: 1px solid var(--border);
+        background: transparent;
+        color: var(--muted);
+        font-size: 11px;
+        font-weight: 700;
+        cursor: pointer;
+      }
+      .sm-btn.on-s {
+        background: var(--ok);
+        border-color: transparent;
+        color: #04110c;
+      }
+      .sm-btn.on-m {
+        background: var(--warn);
+        border-color: transparent;
+        color: #1a1206;
+      }
+      .field {
+        margin-bottom: 9px;
+      }
+      .field label {
+        display: block;
+        font-size: 11px;
+        color: var(--muted);
+        margin-bottom: 3px;
+      }
+      .chordgrid {
+        display: flex;
+        gap: 12px;
+        flex-wrap: wrap;
+      }
+      .chorditem {
+        text-align: center;
+      }
+      .chorditem .cname {
+        font-size: 12px;
+        font-weight: 700;
+        margin-bottom: 2px;
+      }
+      .cdiag {
+        width: 62px;
+        height: 74px;
+      }
+      .cdiag line {
+        stroke: var(--line);
+      }
+      .cdiag circle {
+        fill: var(--accent);
+      }
+      .cdiag text {
+        fill: var(--muted);
+        font-size: 8px;
+        font-family: inherit;
+      }
+      .cdiag .nut {
+        stroke: var(--fret);
+        stroke-width: 3;
+      }
+
+      .score {
+        flex: 1;
+        overflow: auto;
+        background: var(--paper);
+        padding: 18px 10px;
+      }
+      .track {
+        display: flex;
+        align-items: flex-start;
+        margin-bottom: 14px;
+      }
+      .track.mutedtrack {
+        opacity: 0.42;
+      }
+      .tlabel {
+        flex: 0 0 128px;
+        position: sticky;
+        left: 0;
+        z-index: 3;
+        background: var(--paper);
+        text-align: right;
+        padding: 10px 14px 0 6px;
+        font-size: 11px;
+        color: var(--muted);
+        line-height: 1.5;
+      }
+      .tlabel .tname {
+        color: var(--text);
+        font-weight: 700;
+        font-size: 12px;
+      }
+      .tscore {
+        width: max-content;
+        padding: 46px 30px 6px 18px;
+      }
+      .system {
+        display: flex;
+        width: max-content;
+        margin-bottom: 58px;
+        --gap: 18px;
+        position: relative;
+        padding-left: 44px;
+        background-size: 100% calc(var(--gap) * 5 + 1px);
+        background-repeat: repeat-x;
+        background-image: repeating-linear-gradient(
+          to bottom,
+          var(--line) 0 1px,
+          transparent 1px var(--gap)
+        );
+      }
+      .sgutter {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 42px;
+      }
+      .tunel {
+        position: absolute;
+        left: 2px;
+        transform: translateY(-50%);
+        font-size: 10px;
+        font-weight: 700;
+        color: var(--muted);
+        font-style: normal;
+        background: var(--paper);
+        padding: 0 2px;
+      }
+      .tsig {
+        position: absolute;
+        left: 22px;
+        font-weight: 800;
+        font-size: 16px;
+        line-height: 1.05;
+        text-align: center;
+      }
+      .track .system:last-child {
+        margin-bottom: 6px;
+      }
+      .system .measure:last-child {
+        margin-right: 0;
+      }
+      .measure {
+        position: relative;
+        width: 256px;
+        min-width: 0;
+        height: calc(var(--gap) * 5 + 18px);
+        padding: 0;
+      }
+      .measure::before {
+        content: '';
+        position: absolute;
+        right: 0;
+        top: 0;
+        width: 2px;
+        height: calc(var(--gap) * 5 + 1px);
+        background: var(--line);
+      }
+      .system.b5 .measure::before {
+        top: 0;
+        height: calc(var(--gap) * 4 + 1px);
+      }
+      .system.m8 .measure::before {
+        height: calc(var(--gap) * 7 + 1px);
+      }
+      .measure.end::before {
+        width: 5px;
+        background: transparent;
+        border-left: 2px solid var(--line);
+        border-right: 2px solid var(--line);
+      }
+      /* wrapped systems only: close the left end of the staff (first line keeps the tuning there) */
+      .system.wrapped::before {
+        content: '';
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 2px;
+        height: calc(var(--gap) * 5 + 1px);
+        background: var(--line);
+      }
+      .system.wrapped.b5::before {
+        top: 0;
+        height: calc(var(--gap) * 4 + 1px);
+      }
+      .system.wrapped.m8::before {
+        height: calc(var(--gap) * 7 + 1px);
+      }
+      .n {
+        position: absolute;
+        transform: translate(-50%, -50%);
+        background: var(--paper);
+        padding: 0 1.5px;
+        line-height: 1;
+        font-family:
+          ui-monospace, 'SF Mono', Menlo, Consolas, 'Roboto Mono', monospace;
+        font-size: 12px;
+        color: var(--fret);
+        white-space: nowrap;
+      }
+      .n.u {
+        text-decoration: underline;
+      }
+      .n.u2 {
+        text-decoration: underline double;
+      }
+      .n.rest {
+        color: var(--muted);
+        font-style: italic;
+      }
+      .n,
+      .stem,
+      .beam,
+      .tie,
+      .tech,
+      .slide,
+      .bendg {
+        cursor: pointer;
+      }
+      /* beaming: stems (drop lines) + beams (joiners) + tie arcs.
+     Integer-pixel rule (no subpixel AA at junctions): slot width 16px, stem x
+     integer, stem spans [x, x+1) (1px, no centering transform).
+     Beam spans outer-edge to outer-edge of the outer stems:
+       beam.left  = firstStemX
+       beam.width = (lastStemX − firstStemX) + 1   (accounts for both stem widths) */
+      .stem {
+        position: absolute;
+        width: 1px;
+        background: var(--fret);
+      }
+      .beam {
+        position: absolute;
+        height: 3px;
+        background: var(--fret);
+      }
+      .tie {
+        position: absolute;
+        width: 32px;
+        height: 12px;
+        border: 1.5px solid transparent;
+        border-top-color: var(--fret);
+        border-radius: 50%;
+      }
+      /* technique joiners: arc + letter for h/p, straight line for slides */
+      .tech {
+        position: absolute;
+        width: 20px;
+        height: 12px;
+        border: 1.5px solid transparent;
+        border-top-color: var(--fret);
+        border-radius: 50%;
+      }
+      .tech i,
+      .slide i {
+        position: absolute;
+        top: -11px;
+        left: 50%;
+        transform: translateX(-50%);
+        font-style: normal;
+        font-size: 9px;
+        color: var(--muted);
+        font-weight: 700;
+      }
+      .slide {
+        position: absolute;
+        height: 1px;
+        background: var(--fret);
+      }
+      .slide::after {
+        content: '';
+        position: absolute;
+        left: 100%;
+        top: 50%;
+        transform: translateY(-50%);
+        width: 0;
+        height: 0;
+        border: 2px solid transparent;
+        border-left: 3px solid var(--fret);
+      }
+      .n.sel {
+        background: var(--accent);
+        color: var(--accent-ink);
+        border-radius: 4px;
+        font-weight: 700;
+        box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 35%, transparent);
+      }
+      .bendg {
+        position: absolute;
+        color: var(--fret);
+      }
+      .bratio {
+        position: absolute;
+        transform: translateX(-50%);
+        font-size: 9px;
+        font-weight: 700;
+        color: var(--muted);
+      }
+      .chord {
+        position: absolute;
+        top: -40px;
+        left: 8px;
+        transform: translateX(-50%);
+        font-weight: 700;
+        color: var(--accent);
+        font-size: 13px;
+        font-family: system-ui, sans-serif;
+      }
+      .mnum {
+        position: absolute;
+        top: -18px;
+        left: 0;
+        font-size: 10px;
+        color: var(--muted);
+      }
+      .pm {
+        position: absolute;
+        top: -18px;
+        right: 26px;
+        font-size: 9px;
+        font-weight: 700;
+        color: var(--muted);
+        letter-spacing: 0.5px;
+      }
+      /* banjo: 5 lines, drone (top) rendered distinctly — FR-8.2.2 */
+      .system.b5 .measure {
+        height: calc(var(--gap) * 4 + 18px);
+      }
+      /* mandolin: 8 strings (4 courses) — FR-8.2.1 */
+      .system.m8 {
+        --gap: 12px;
+        background-size: 100% calc(var(--gap) * 7 + 1px);
+      }
+      .system.m8 .measure {
+        height: calc(var(--gap) * 7 + 18px);
+      }
+
+      .ctxmenu {
+        position: absolute;
+        z-index: 9;
+        width: 236px;
+        background: var(--panel);
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        box-shadow: var(--shadow);
+        padding: 5;
+        font-size: 13px;
+      }
+      .ctxmenu > div:not(.fretfly) {
+        padding: 6px 10px;
+        border-radius: 6px;
+        cursor: default;
+        display: flex;
+        justify-content: space-between;
+      }
+      .ctxmenu > div:not(.fretfly):hover {
+        background: var(--panel2);
+      }
+      .ctxmenu .dis {
+        opacity: 0.45;
+        pointer-events: none;
+      }
+      .ctxmenu .k {
+        color: var(--muted);
+        font-size: 11px;
+      }
+      .ctxmenu hr {
+        border: none;
+        border-top: 1px solid var(--border);
+        margin: 4px 2px;
+      }
+
+      .statusbar {
+        display: flex;
+        align-items: center;
+        gap: 18px;
+        flex-wrap: wrap;
+        padding: 7px 16px;
+        background: var(--panel);
+        border-top: 1px solid var(--border);
+        font-size: 12px;
+        color: var(--muted);
+      }
+      .statusbar .grow {
+        flex: 1;
+      }
+      details.side-sec {
+        margin: 0 0 14px;
+      }
+      details.side-sec summary {
+        cursor: pointer;
+        list-style: none;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 0.8px;
+        text-transform: uppercase;
+        color: var(--muted);
+        margin-bottom: 8px;
+      }
+      details.side-sec summary::-webkit-details-marker {
+        display: none;
+      }
+      details.side-sec summary::before {
+        content: '▸';
+        font-size: 9px;
+      }
+      details.side-sec[open] summary::before {
+        content: '▾';
+      }
+      .transport {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+      }
+      .transport .tool {
+        padding: 3px 8px;
+      }
+      #btn-play {
+        min-width: 34px;
+        text-align: center;
+      }
+      /* thin grid-snapped indicator following the mouse over the canvas */
+      .score {
+        position: relative;
+      }
+      .cursorline {
+        position: absolute;
+        top: 0;
+        width: 1px;
+        display: none;
+        pointer-events: none;
+        z-index: 4;
+        background: color-mix(in srgb, var(--accent) 65%, transparent);
+      }
+
+      /* track view switching (sidebar rows) + fret-number flyout */
+      .scorecol {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+      }
+      .trackrow {
+        cursor: pointer;
+      }
+      .trackpanel {
+        display: none;
+      }
+      .trackpanel.on {
+        display: flex;
+      }
+      /* rhythmic ruler above the canvas: 16th/8th/beat ticks + beat numbers */
+      .ruler {
+        display: flex;
+        width: max-content;
+        margin: 0 0 10px;
+      }
+      .ruler .rspacer {
+        flex: 0 0 62px;
+      }
+      .rcell {
+        position: relative;
+        height: 16px;
+      }
+      .tick16,
+      .tick8,
+      .tickb {
+        position: absolute;
+        bottom: 0;
+        width: 1px;
+      }
+      .tick16 {
+        height: 5px;
+        background: color-mix(in srgb, var(--muted) 45%, transparent);
+      }
+      .tick8 {
+        height: 9px;
+        background: var(--muted);
+      }
+      .tickb {
+        height: 13px;
+        background: var(--muted);
+      }
+      .rhint {
+        margin-left: 18px;
+        font-size: 10.5px;
+        color: var(--muted);
+        align-self: flex-end;
+        padding-bottom: 1px;
+        white-space: nowrap;
+      }
+      .fretfly {
+        position: absolute;
+        z-index: 10;
+        right: 0;
+        top: calc(100% + 8px);
+        width: 238px;
+        background: var(--panel);
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        box-shadow: var(--shadow);
+        padding: 10px;
+      }
+      .fretfly .fh {
+        font-size: 12px;
+        font-weight: 700;
+      }
+      .fretfly .fs {
+        font-size: 10.5px;
+        color: var(--muted);
+        margin: 2px 0 8px;
+        line-height: 1.5;
+      }
+      .fretgrid {
+        display: grid;
+        grid-template-columns: repeat(8, 1fr);
+        gap: 4px;
+      }
+      .fretgrid button {
+        background: var(--panel2);
+        border: 1px solid var(--border);
+        color: var(--text);
+        border-radius: 6px;
+        padding: 4px 0;
+        font-size: 11px;
+        cursor: pointer;
+        font-family: ui-monospace, Menlo, Consolas, monospace;
+      }
+      .fretgrid button:hover {
+        border-color: var(--accent);
+        color: var(--accent);
+      }
+
+      /* ---- library ---- */
+      .wrap {
+        max-width: 1060px;
+        margin: 0 auto;
+        padding: 22px 18px;
+      }
+      .banner {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 10px 14px;
+        border-radius: 10px;
+        border: 1px solid var(--border);
+        background: var(--panel);
+        margin-bottom: 16px;
+        font-size: 13px;
+      }
+      .libtoolbar {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex-wrap: wrap;
+        margin-bottom: 14px;
+      }
+      .libtoolbar .search {
+        flex: 1;
+        min-width: 220px;
+        position: relative;
+      }
+      .libtoolbar .search .inp {
+        padding-left: 32px;
+      }
+      .libtoolbar .search::before {
+        content: '⌕';
+        position: absolute;
+        left: 10px;
+        top: 50%;
+        transform: translateY(-52%);
+        color: var(--muted);
+        font-size: 16px;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        background: var(--panel);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        overflow: hidden;
+      }
+      th {
+        font-size: 11px;
+        text-transform: uppercase;
+        letter-spacing: 0.7px;
+        color: var(--muted);
+        text-align: left;
+        padding: 10px 14px;
+        border-bottom: 1px solid var(--border);
+      }
+      td {
+        padding: 11px 14px;
+        border-bottom: 1px solid var(--border);
+        font-size: 13px;
+      }
+      tr:last-child td {
+        border-bottom: none;
+      }
+      tbody tr:hover {
+        background: var(--panel2);
+      }
+      td .songtitle {
+        font-weight: 600;
+      }
+      td .actions {
+        white-space: nowrap;
+      }
+      .footnote {
+        margin-top: 12px;
+        font-size: 12px;
+        color: var(--muted);
+        display: flex;
+        gap: 16px;
+        flex-wrap: wrap;
+      }
+
+      /* ---- auth ---- */
+      .authwrap {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 78vh;
+        padding: 30px 16px;
+      }
+      .card {
+        width: 400px;
+        max-width: 100%;
+        background: var(--panel);
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        padding: 26px;
+        box-shadow: var(--shadow);
+      }
+      .seg {
+        display: flex;
+        background: var(--panel2);
+        border: 1px solid var(--border);
+        border-radius: 9px;
+        padding: 3px;
+        margin-bottom: 20px;
+      }
+      .seg button {
+        flex: 1;
+        background: transparent;
+        border: none;
+        color: var(--muted);
+        padding: 7px;
+        border-radius: 7px;
+        cursor: pointer;
+        font-weight: 600;
+      }
+      .seg button.on {
+        background: var(--panel);
+        color: var(--text);
+        box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
+      }
+      .hint {
+        font-size: 11px;
+        color: var(--muted);
+        margin-top: 4px;
+      }
+      .authform {
+        display: none;
+      }
+      .authform.active {
+        display: block;
+      }
+
+      /* ---- share modal ---- */
+      .sharestage {
+        position: relative;
+        min-height: 78vh;
+        overflow: hidden;
+      }
+      .skeleton {
+        position: absolute;
+        inset: 0;
+        filter: saturate(0.4);
+      }
+      .skel {
+        background: var(--panel2);
+        border-radius: 8px;
+      }
+      .modal {
+        position: relative;
+        z-index: 5;
+        width: 480px;
+        max-width: calc(100% - 32px);
+        margin: 6vh auto;
+        background: var(--panel);
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        box-shadow: var(--shadow);
+        padding: 22px;
+      }
+      .modal h2 {
+        font-size: 16px;
+        margin-bottom: 2px;
+      }
+      .modal .x {
+        position: absolute;
+        top: 14px;
+        right: 14px;
+        background: none;
+        border: none;
+        color: var(--muted);
+        font-size: 18px;
+        cursor: pointer;
+      }
+      .urlrow {
+        display: flex;
+        gap: 8px;
+        margin: 14px 0;
+      }
+      .urlrow .inp {
+        font-family: ui-monospace, Menlo, Consolas, monospace;
+        font-size: 12px;
+      }
+      .toggleline {
+        display: flex;
+        align-items: flex-start;
+        gap: 12px;
+        padding: 11px 0;
+        border-top: 1px solid var(--border);
+      }
+      .toggleline .grow {
+        flex: 1;
+      }
+      .toggleline .tl-t {
+        font-weight: 600;
+        font-size: 13px;
+      }
+      .toggleline .tl-d {
+        font-size: 12px;
+        color: var(--muted);
+        margin-top: 2px;
+      }
+      .switch {
+        flex: 0 0 38px;
+        width: 38px;
+        height: 21px;
+        border-radius: 999px;
+        background: var(--border);
+        position: relative;
+        cursor: pointer;
+        border: none;
+        margin-top: 2px;
+      }
+      .switch::after {
+        content: '';
+        position: absolute;
+        top: 2.5px;
+        left: 3px;
+        width: 16px;
+        height: 16px;
+        border-radius: 50%;
+        background: #fff;
+        transition: left 0.15s;
+      }
+      .switch.on {
+        background: var(--ok);
+      }
+      .switch.on::after {
+        left: 19px;
+      }
+      .grantrow {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 9px 0;
+        border-top: 1px solid var(--border);
+        font-size: 13px;
+      }
+      .grantrow .grow {
+        flex: 1;
+      }
+      .grantrow .gdate {
+        color: var(--muted);
+        font-size: 12px;
+      }
+
+      .learnbanner {
+        background: color-mix(in srgb, var(--info) 12%, var(--panel));
+        border: 1px solid color-mix(in srgb, var(--info) 35%, transparent);
+        color: var(--text);
+      }
+      /* read-only (shared) state: same canvas, chrome stripped, transport kept */
+      .songwrap {
+        position: relative;
+        display: inline-flex;
+      }
+      .ro-only {
+        display: none;
+      }
+      section.ro .n.sel {
+        background: transparent;
+        color: var(--fret);
+        box-shadow: none;
+      }
+      section.ro .ro-only {
+        display: inline-flex;
+      }
+      section.ro .edit-only {
+        display: none;
+      }
+      section.ro .toolbar {
+        display: none;
+      }
+      .btn svg {
+        width: 14px;
+        height: 12px;
+        margin-right: 6px;
+        vertical-align: -2px;
+      }
+      .ro-banner {
+        display: none;
+        padding: 8px 18px;
+        font-size: 13px;
+      }
+      section.ro .ro-banner {
+        display: block;
+      }
+      section.ro .cursorline,
+      section.ro .ctxmenu,
+      section.ro .fretfly {
+        display: none !important;
+      }
+
+      @media (max-width: 900px) {
+        .sidebar {
+          display: none;
+        }
+        .tlabel {
+          flex-basis: 96px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <!-- ================= mock harness (not part of the app) ================= -->
+    <div class="mockbar">
+      <span class="tag"
+        >StringTab UI mockup — static preview, not the real app:</span
+      >
+      <button data-go="editor" class="on">Editor</button>
+      <button data-go="library">Library</button>
+      <button id="btn-ro">Read-only (shared)</button>
+      <button data-go="auth">Sign in</button>
+      <button data-go="share">Share dialog</button>
+      <span class="spacer"></span>
+      <span class="tag">Theme (FR-7.3):</span>
+      <button data-theme-set="dark" class="on">🌙 Dark</button>
+      <button data-theme-set="light">☀️ Light</button>
+    </div>
+
+    <!-- ================= SCREEN: EDITOR (F3/F5/F8/F11) ================= -->
+    <section class="screen active" data-screen="editor">
+      <div class="appbar">
+        <button
+          class="tool"
+          id="btn-side"
+          title="Hide / show the track sidebar"
+        >
+          ☰
+        </button>
+        <span class="logo">
+          <svg viewBox="0 0 24 24">
+            <path
+              d="M12 2.5c4.7 0 8 3 8 7.2 0 5.9-4.7 10.4-8 11.8-3.3-1.4-8-5.9-8-11.8 0-4.2 3.3-7.2 8-7.2z"
+            />
+          </svg>
+          StringTab
+        </span>
+        <span class="muted">/</span>
+        <span class="edit-only songwrap">
+          <button
+            class="tool"
+            id="btn-song"
+            style="font-weight: 600; font-size: 14px"
+            title="Switch song"
+          >
+            Blackbird Riff ▾
+          </button>
+          <div class="songpop" id="songpop">
+            <div class="sh">Recent songs</div>
+            <button data-song="Blackbird Riff">
+              Blackbird Riff <span class="meta">Guitar · 2h ago</span>
+            </button>
+            <button data-song="Prairie Whirl">
+              Prairie Whirl <span class="meta">Banjo · yesterday</span>
+            </button>
+            <button data-song="Cascade Study">
+              Cascade Study <span class="meta">Mandolin · Dec 18</span>
+            </button>
+            <button data-song="Autumn Leaves">
+              Autumn Leaves <span class="meta">Guitar · Dec 15</span>
+            </button>
+            <div class="sh sep"></div>
+            <button id="song-browse">Browse library…</button>
+          </div>
+        </span>
+        <strong class="ro-only" style="font-size: 14px">Blackbird Riff</strong>
+        <span class="grow"></span>
+        <button
+          class="btn sm"
+          id="btn-print"
+          title="Print sheet — print stylesheet (P3)"
+        >
+          <svg viewBox="0 0 16 14" aria-hidden="true">
+            <path
+              d="M4.5 1.5 h7 v3 h-7 z"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.3"
+            />
+            <rect
+              x="1.5"
+              y="4.5"
+              width="13"
+              height="5.5"
+              rx="1.2"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.3"
+            />
+            <path
+              d="M4.5 8 h7 v4.5 h-7 z"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.3"
+            /></svg
+          >Print
+        </button>
+        <button class="btn sm edit-only" id="btn-share">
+          <svg viewBox="0 0 16 14" aria-hidden="true">
+            <polygon
+              points="7,8.5 9.5,12.5 14.5,1.5"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.3"
+              stroke-linejoin="round"
+            />
+            <path
+              d="M14.5 1.5 L7 8.5"
+              stroke="currentColor"
+              stroke-width="1.3"
+            /></svg
+          >Share…
+        </button>
+        <button class="btn sm" title="Download this song as .tef">
+          <svg viewBox="0 0 16 14" aria-hidden="true">
+            <path
+              d="M8 1.5 V8.5 M8 8.5 L5 5.5 M8 8.5 L11 5.5"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.3"
+            />
+            <path
+              d="M2.5 9.5 v3 h11 v-3"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.3"
+            /></svg
+          >Download
+        </button>
+        <button class="btn sm ro-only">Sign in to edit</button>
+        <button class="btn sm edit-only">
+          <svg viewBox="0 0 16 14" aria-hidden="true">
+            <rect
+              x="2"
+              y="1.5"
+              width="12"
+              height="11"
+              rx="2"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.3"
+            />
+            <path
+              d="M8 4 v4.5 M8 8.5 L5.8 6.3 M8 8.5 L10.2 6.3"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.3"
+            /></svg
+          >Install app
+        </button>
+        <span class="songwrap edit-only">
+          <button class="tool acctbtn" title="Account">
+            <span class="avatar">jd</span>
+          </button>
+          <div
+            class="songpop acctpop"
+            style="left: auto; right: 0; width: 230px"
+          >
+            <div class="sh">jdoe · jdoe@example.com</div>
+            <div class="sh">Theme</div>
+            <button data-theme-set="dark">
+              🌙 Dark<span class="k chk">✓</span>
+            </button>
+            <button data-theme-set="light">
+              ☀️ Light<span class="k chk">✓</span>
+            </button>
+            <div class="sh sep"></div>
+            <button class="acct-settings">Account settings…</button>
+            <button class="acct-signout">Sign out</button>
+          </div>
+        </span>
+      </div>
+
+      <div class="toolbar">
+        <button class="tool" title="Undo (Ctrl+Z)">↶</button>
+        <button class="tool" title="Redo (Ctrl+Y)">↷</button>
+        <span class="sep"></span>
+        <button class="tool" title="Note duration">♪ Duration ▾</button>
+        <span style="position: relative; display: inline-flex">
+          <button class="tool" id="btn-measure" title="Measure operations">
+            ▤ Measure ▾
+          </button>
+          <div class="songpop measurepop" id="measurepop">
+            <div class="sh">Measure</div>
+            <button>Insert measure before</button>
+            <button>Insert measure after</button>
+            <div class="sh sep"></div>
+            <button class="danger">Delete measure(s)…</button>
+          </div>
+        </span>
+        <span class="sep"></span>
+        <button class="tool" title="Bend (FR-4.1)">
+          <svg viewBox="0 0 16 12" aria-hidden="true">
+            <path
+              d="M8 11 V4.5"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.5"
+            />
+            <circle cx="8" cy="2.5" r="2" fill="currentColor" /></svg
+          >Bend
+        </button>
+        <button class="tool" title="Slide (FR-4.2)">→ Slide</button>
+        <button class="tool" title="Hammer-on / pull-off">
+          <svg viewBox="0 0 16 12" aria-hidden="true">
+            <path
+              d="M3 6.5 Q8 0.5 13 6.5"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.5"
+            />
+            <circle cx="3" cy="9.5" r="1.7" fill="currentColor" />
+            <circle cx="13" cy="9.5" r="1.7" fill="currentColor" /></svg
+          >H/P
+        </button>
+        <button class="tool" title="Vibrato">∼ Vib</button>
+        <button class="tool" title="Harmonic">◇ Harm</button>
+        <button class="tool" title="Palm mute">⊥ P.M.</button>
+        <span class="sep"></span>
+        <button class="tool" title="Chord symbols (FR-11.1)">𝄞 Chord ▾</button>
+        <span class="grow" style="flex: 1"></span>
+        <button class="tool" title="Keyboard shortcut help (FR-7.4)">
+          ⌨ Shortcuts
+        </button>
+      </div>
+
+      <div class="ro-banner learnbanner">
+        🎼 You’re viewing a tab shared by <strong>@bluegrasspete</strong> —
+        read-only. <a href="#" style="color: var(--info)">Sign in</a> to build
+        your own library.
+      </div>
+
+      <div class="editorbody">
+        <aside class="sidebar">
+          <details class="side-sec" open>
+            <summary>Tracks (F5)</summary>
+            <div class="hint" style="margin: -4px 0 8px">
+              Click a track to view it in the score — the song keeps all tracks
+              (F5 / FR-8.4). S/M apply per track.
+            </div>
+            <div
+              class="trackrow active"
+              data-track="gtr"
+              title="Show this track in the score"
+            >
+              <div class="grow">
+                <div class="tname">🎸 Guitar</div>
+                <div class="ttune">Standard E · Capo 2</div>
+              </div>
+              <button class="sm-btn" title="Solo">S</button>
+              <button class="sm-btn" title="Mute">M</button>
+            </div>
+            <div
+              class="trackrow"
+              data-track="mnd"
+              title="Show this track in the score"
+            >
+              <div class="grow">
+                <div class="tname">🪕 Mandolin</div>
+                <div class="ttune">GDAE · 4 courses / 8 strings</div>
+              </div>
+              <button class="sm-btn" title="Solo">S</button>
+              <button class="sm-btn on-m" title="Muted (visual only in P3)">
+                M
+              </button>
+            </div>
+            <div
+              class="trackrow"
+              data-track="bnjo"
+              title="Show this track in the score"
+            >
+              <div class="grow">
+                <div class="tname">🪕 Banjo</div>
+                <div class="ttune">Open G · gDGBD</div>
+              </div>
+              <button class="sm-btn" title="Solo">S</button>
+              <button class="sm-btn" title="Mute">M</button>
+            </div>
+            <button
+              class="btn sm edit-only"
+              id="btn-addtrack"
+              style="width: 100%"
+            >
+              ＋ Add track…
+            </button>
+          </details>
+
+          <details class="side-sec edit-only" id="track-props" open>
+            <summary>Selected track (F5 / F8)</summary>
+            <div class="field">
+              <label>Instrument</label>
+              <select class="inp" id="sel-track-instr">
+                <option value="gtr">Guitar</option>
+                <option value="bass">Bass</option>
+                <option value="mnd">Mandolin</option>
+                <option value="bnjo">Banjo</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Tuning</label
+              ><select class="inp" id="sel-track-tune"></select>
+            </div>
+            <div class="field">
+              <label>Capo</label
+              ><input
+                class="inp"
+                id="inp-track-capo"
+                type="number"
+                min="0"
+                max="24"
+                value="2"
+              />
+            </div>
+          </details>
+
+          <details class="side-sec edit-only" open>
+            <summary>Song (FR-3.1)</summary>
+            <div class="field">
+              <label>Title</label><input class="inp" value="Blackbird Riff" />
+            </div>
+            <div class="field">
+              <label>Artist</label><input class="inp" value="J. Doe" />
+            </div>
+            <div style="display: flex; gap: 8px">
+              <div class="field" style="flex: 1">
+                <label>Key</label>
+                <select class="inp" id="sel-key">
+                  <option>C</option>
+                  <option>G</option>
+                  <option>D</option>
+                  <option>A</option>
+                  <option>E</option>
+                  <option>B</option>
+                  <option>F</option>
+                  <option>Am</option>
+                  <option selected>Em</option>
+                  <option>Dm</option>
+                  <option>Gm</option>
+                  <option>Cm</option>
+                </select>
+              </div>
+              <div class="field" style="flex: 1">
+                <label>Time signature</label>
+                <select class="inp" id="sel-time">
+                  <option>2/4</option>
+                  <option>3/4</option>
+                  <option selected>4/4</option>
+                  <option>5/4</option>
+                  <option>6/8</option>
+                  <option>7/8</option>
+                  <option>9/8</option>
+                  <option>12/8</option>
+                </select>
+              </div>
+            </div>
+          </details>
+
+          <details class="side-sec">
+            <summary>Chord library (FR-11.2)</summary>
+            <div class="chordgrid">
+              <div class="chorditem">
+                <div class="cname">Am</div>
+                <svg class="cdiag" viewBox="0 0 62 74">
+                  <text x="8" y="8" text-anchor="middle">×</text>
+                  <text x="17.2" y="8" text-anchor="middle">o</text>
+                  <text x="54" y="8" text-anchor="middle">o</text>
+                  <line class="nut" x1="8" y1="12" x2="54" y2="12" />
+                  <line x1="8" y1="28" x2="54" y2="28" />
+                  <line x1="8" y1="44" x2="54" y2="44" />
+                  <line x1="8" y1="60" x2="54" y2="60" />
+                  <line x1="8" y1="12" x2="8" y2="60" />
+                  <line x1="17.2" y1="12" x2="17.2" y2="60" />
+                  <line x1="26.4" y1="12" x2="26.4" y2="60" />
+                  <line x1="35.6" y1="12" x2="35.6" y2="60" />
+                  <line x1="44.8" y1="12" x2="44.8" y2="60" />
+                  <line x1="54" y1="12" x2="54" y2="60" />
+                  <circle cx="26.4" cy="36" r="3.6" />
+                  <circle cx="35.6" cy="36" r="3.6" />
+                  <circle cx="44.8" cy="20" r="3.6" />
+                </svg>
+              </div>
+              <div class="chorditem">
+                <div class="cname">C</div>
+                <svg class="cdiag" viewBox="0 0 62 74">
+                  <text x="8" y="8" text-anchor="middle">×</text>
+                  <text x="26.4" y="8" text-anchor="middle">o</text>
+                  <text x="54" y="8" text-anchor="middle">o</text>
+                  <line class="nut" x1="8" y1="12" x2="54" y2="12" />
+                  <line x1="8" y1="28" x2="54" y2="28" />
+                  <line x1="8" y1="44" x2="54" y2="44" />
+                  <line x1="8" y1="60" x2="54" y2="60" />
+                  <line x1="8" y1="12" x2="8" y2="60" />
+                  <line x1="17.2" y1="12" x2="17.2" y2="60" />
+                  <line x1="26.4" y1="12" x2="26.4" y2="60" />
+                  <line x1="35.6" y1="12" x2="35.6" y2="60" />
+                  <line x1="44.8" y1="12" x2="44.8" y2="60" />
+                  <line x1="54" y1="12" x2="54" y2="60" />
+                  <circle cx="17.2" cy="52" r="3.6" />
+                  <circle cx="35.6" cy="36" r="3.6" />
+                  <circle cx="44.8" cy="20" r="3.6" />
+                </svg>
+              </div>
+              <div class="chorditem">
+                <div class="cname">G</div>
+                <svg class="cdiag" viewBox="0 0 62 74">
+                  <text x="26.4" y="8" text-anchor="middle">o</text>
+                  <text x="35.6" y="8" text-anchor="middle">o</text>
+                  <text x="44.8" y="8" text-anchor="middle">o</text>
+                  <line class="nut" x1="8" y1="12" x2="54" y2="12" />
+                  <line x1="8" y1="28" x2="54" y2="28" />
+                  <line x1="8" y1="44" x2="54" y2="44" />
+                  <line x1="8" y1="60" x2="54" y2="60" />
+                  <line x1="8" y1="12" x2="8" y2="60" />
+                  <line x1="17.2" y1="12" x2="17.2" y2="60" />
+                  <line x1="26.4" y1="12" x2="26.4" y2="60" />
+                  <line x1="35.6" y1="12" x2="35.6" y2="60" />
+                  <line x1="44.8" y1="12" x2="44.8" y2="60" />
+                  <line x1="54" y1="12" x2="54" y2="60" />
+                  <circle cx="8" cy="52" r="3.6" />
+                  <circle cx="17.2" cy="36" r="3.6" />
+                  <circle cx="54" cy="52" r="3.6" />
+                </svg>
+              </div>
+            </div>
+            <div class="hint" style="margin-top: 6px">
+              Custom diagrams: later addition
+            </div>
+          </details>
+        </aside>
+
+        <div class="scorecol">
+          <div class="score">
+            <div class="ruler" aria-hidden="true">
+              <span class="rspacer"></span>
+            </div>
+            <div class="cursorline" aria-hidden="true"></div>
+            <!-- Guitar track -->
+            <div class="track trackpanel on" data-track="gtr">
+              <div class="tscore">
+                <!-- m1 Am -->
+                <div class="measure">
+                  <span class="mnum">1</span><span class="chord">Am</span>
+                  <span class="n" style="left: 8px; top: 0">0</span>
+                  <span class="n" style="left: 40px; top: 0">1</span>
+                  <span class="n" style="left: 72px; top: 0">3</span>
+                  <span
+                    class="stem"
+                    style="left: 8px; top: 6px; height: 92px"
+                  ></span>
+                  <span
+                    class="stem"
+                    style="left: 40px; top: 6px; height: 92px"
+                  ></span>
+                  <span
+                    class="stem"
+                    style="left: 72px; top: 6px; height: 92px"
+                  ></span>
+                  <span
+                    class="beam"
+                    style="left: 8px; top: 98px; width: 65px"
+                  ></span>
+                  <span class="n" style="left: 8px; top: 18px">1</span>
+                  <span
+                    class="stem"
+                    style="left: 8px; top: 24px; height: 74px"
+                  ></span>
+                  <span class="n" style="left: 72px; top: 36px">2</span>
+                  <span
+                    class="stem"
+                    style="left: 72px; top: 42px; height: 56px"
+                  ></span>
+                  <span class="bratio" style="left: 92px; top: 40px">1/2</span>
+                  <svg
+                    class="bendg"
+                    style="left: 75px; top: 34px"
+                    width="16"
+                    height="14"
+                    viewBox="0 0 16 14"
+                    aria-hidden="true"
+                  >
+                    <path
+                      d="M2 2 L9 9"
+                      stroke="currentColor"
+                      stroke-width="1.5"
+                      fill="none"
+                    />
+                  </svg>
+                </div>
+                <!-- m2 F -->
+                <div class="measure">
+                  <span class="mnum">2</span><span class="chord">F</span>
+                  <span class="n" style="left: 8px; top: 72px">1</span>
+                  <span
+                    class="stem"
+                    style="left: 8px; top: 78px; height: 20px"
+                  ></span>
+                  <span class="n" style="left: 72px; top: 54px">2</span>
+                  <span
+                    class="stem"
+                    style="left: 72px; top: 60px; height: 38px"
+                  ></span>
+                  <span class="n" style="left: 104px; top: 54px">3</span>
+                  <span
+                    class="stem"
+                    style="left: 104px; top: 60px; height: 38px"
+                  ></span>
+                  <span
+                    class="beam"
+                    style="left: 72px; top: 98px; width: 33px"
+                  ></span>
+                  <span class="tech" style="left: 84px; top: 40px; width: 20px"
+                    ><i>h</i></span
+                  >
+                </div>
+                <!-- m3 C -->
+                <div class="measure">
+                  <span class="mnum">3</span><span class="chord">C</span>
+                  <span class="n" style="left: 8px; top: 90px">0</span>
+                  <span
+                    class="stem"
+                    style="left: 8px; top: 96px; height: 2px"
+                  ></span>
+                  <span class="n" style="left: 72px; top: 72px">3</span>
+                  <span
+                    class="stem"
+                    style="left: 72px; top: 78px; height: 20px"
+                  ></span>
+                  <span class="n" style="left: 136px; top: 54px">2</span>
+                  <span
+                    class="stem"
+                    style="left: 136px; top: 60px; height: 38px"
+                  ></span>
+                  <span class="n" style="left: 168px; top: 54px">0</span>
+                  <span
+                    class="stem"
+                    style="left: 168px; top: 60px; height: 38px"
+                  ></span>
+                  <span
+                    class="beam"
+                    style="left: 136px; top: 98px; width: 33px"
+                  ></span>
+                  <span
+                    class="slide"
+                    style="left: 142px; top: 51px; width: 19px"
+                    ><i>s</i></span
+                  >
+                  <span class="n" style="left: 200px; top: 36px">0</span>
+                  <span
+                    class="stem"
+                    style="left: 200px; top: 42px; height: 56px"
+                  ></span>
+                </div>
+
+                <!-- m4 G -->
+                <div class="measure">
+                  <span class="mnum">4</span><span class="chord">G</span>
+                  <span class="n" style="left: 8px; top: 90px">3</span>
+                  <span class="n" style="left: 8px; top: 72px">2</span>
+                  <span class="n" style="left: 8px; top: 54px">0</span>
+                  <span class="n" style="left: 8px; top: 36px">0</span>
+                  <span class="n" style="left: 8px; top: 18px">0</span>
+                  <span class="n" style="left: 8px; top: 0">3~</span>
+                </div>
+
+                <!-- m5 Am, palm mute + bend (selected note + context menu demo) -->
+                <div class="measure">
+                  <span class="mnum">5</span><span class="chord">Am</span
+                  ><span class="pm">P.M.</span>
+                  <span class="n" style="left: 8px; top: 0">0</span>
+                  <span
+                    class="stem"
+                    style="left: 8px; top: 6px; height: 92px"
+                  ></span>
+                  <span class="n" style="left: 40px; top: 18px">1</span>
+                  <span
+                    class="stem"
+                    style="left: 40px; top: 24px; height: 74px"
+                  ></span>
+                  <span class="n" style="left: 72px; top: 36px">2</span>
+                  <span
+                    class="stem"
+                    style="left: 72px; top: 42px; height: 56px"
+                  ></span>
+                  <span class="n" style="left: 104px; top: 36px">0</span>
+                  <span
+                    class="stem"
+                    style="left: 104px; top: 42px; height: 56px"
+                  ></span>
+                  <span
+                    class="beam"
+                    style="left: 8px; top: 98px; width: 97px"
+                  ></span>
+                  <span class="tech" style="left: 84px; top: 22px; width: 20px"
+                    ><i>p</i></span
+                  >
+                  <span class="n sel" style="left: 136px; top: 0">5</span>
+                  <span class="bratio" style="left: 155px; top: -14px">1</span>
+                  <svg
+                    class="bendg"
+                    style="left: 140px; top: -13px"
+                    width="16"
+                    height="14"
+                    viewBox="0 0 16 14"
+                    aria-hidden="true"
+                  >
+                    <path
+                      d="M2 13 L13 2"
+                      stroke="currentColor"
+                      stroke-width="1.5"
+                      fill="none"
+                    />
+                  </svg>
+                  <svg
+                    class="bendg"
+                    style="left: 166px; top: -13px"
+                    width="10"
+                    height="13"
+                    viewBox="0 0 10 13"
+                    aria-hidden="true"
+                  >
+                    <path
+                      d="M5 2 L5 8"
+                      stroke="currentColor"
+                      stroke-width="1.5"
+                      fill="none"
+                    />
+                    <polygon points="5,12 2,8 8,8" fill="currentColor" />
+                  </svg>
+                  <span class="bratio" style="left: 178px; top: -14px">1</span>
+
+                  <!-- right-click context menu mock (FR-3.2.1) -->
+                  <div class="ctxmenu" style="left: 118px; top: 30px">
+                    <div>
+                      <strong>Insert fret…</strong> <span class="k">0–9</span>
+                    </div>
+                    <div>
+                      <strong>Insert measure…</strong>
+                      <span class="k">before · after</span>
+                    </div>
+                    <hr />
+                    <div>Cut <span class="k">Ctrl+X</span></div>
+                    <div>Copy <span class="k">Ctrl+C</span></div>
+                    <div>Paste <span class="k">Ctrl+V</span></div>
+                    <div>Delete note <span class="k">Del</span></div>
+                    <div>Delete measure</div>
+                    <hr />
+                    <div>Duration ▸</div>
+                    <div>Technique… <span class="k">bend, slide…</span></div>
+                    <div>Properties…</div>
+
+                    <!-- fret-number flyout: 0..max for the instrument (registry, FR-8.1) -->
+                    <div class="fretfly">
+                      <div class="fh">Insert fret number</div>
+                      <div class="fs">
+                        Guitar · max fret 22 (registry, FR-8.1). The position
+                        snaps to the nearest subdivision — 1 · 1/2 · 1/4 · 1/8 ·
+                        1/16 — see the ruler above the canvas.
+                      </div>
+                      <div class="fretgrid">
+                        <button>0</button><button>1</button><button>2</button
+                        ><button>3</button><button>4</button><button>5</button
+                        ><button>6</button><button>7</button> <button>8</button
+                        ><button>9</button><button>10</button><button>11</button
+                        ><button>12</button><button>13</button
+                        ><button>14</button><button>15</button>
+                        <button>16</button><button>17</button><button>18</button
+                        ><button>19</button><button>20</button
+                        ><button>21</button><button>22</button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <!-- m6 F, 16ths -->
+                <div class="measure">
+                  <span class="mnum">6</span><span class="chord">F</span>
+                  <span class="n" style="left: 8px; top: 72px">1</span>
+                  <span
+                    class="stem"
+                    style="left: 8px; top: 78px; height: 20px"
+                  ></span>
+                  <span class="n" style="left: 72px; top: 54px">3</span>
+                  <span
+                    class="stem"
+                    style="left: 72px; top: 60px; height: 38px"
+                  ></span>
+                  <span class="n" style="left: 88px; top: 54px">2</span>
+                  <span
+                    class="stem"
+                    style="left: 88px; top: 60px; height: 38px"
+                  ></span>
+                  <span class="n" style="left: 104px; top: 54px">0</span>
+                  <span
+                    class="stem"
+                    style="left: 104px; top: 60px; height: 38px"
+                  ></span>
+                  <span class="tech" style="left: 74px; top: 40px; width: 12px"
+                    ><i>h</i></span
+                  >
+                  <span
+                    class="beam"
+                    style="left: 72px; top: 98px; width: 33px"
+                  ></span>
+                  <span
+                    class="beam"
+                    style="left: 72px; top: 94px; width: 17px; height: 2px"
+                  ></span>
+                </div>
+
+                <!-- m7 C, hammer + tie + rest -->
+                <div class="measure">
+                  <span class="mnum">7</span><span class="chord">C</span>
+                  <span class="n" style="left: 8px; top: 36px">0</span>
+                  <span
+                    class="stem"
+                    style="left: 8px; top: 42px; height: 56px"
+                  ></span>
+                  <span class="n" style="left: 40px; top: 36px">2</span>
+                  <span
+                    class="stem"
+                    style="left: 40px; top: 42px; height: 56px"
+                  ></span>
+                  <span
+                    class="beam"
+                    style="left: 8px; top: 98px; width: 33px"
+                  ></span>
+                  <span class="tech" style="left: 14px; top: 22px; width: 20px"
+                    ><i>h</i></span
+                  >
+                  <span class="n" style="left: 72px; top: 18px">1</span>
+                  <span
+                    class="stem"
+                    style="left: 72px; top: 24px; height: 74px"
+                  ></span>
+                  <span class="n" style="left: 136px; top: 18px">1</span>
+                  <span
+                    class="stem"
+                    style="left: 136px; top: 24px; height: 74px"
+                  ></span>
+                  <span class="tie" style="left: 88px; top: 5px"></span>
+                  <span class="n rest" style="left: 200px; top: 0">R</span>
+                </div>
+                <!-- m8 G, harmonic, final barline -->
+                <div class="measure end">
+                  <span class="mnum">8</span><span class="chord">G</span>
+                  <span class="n" style="left: 8px; top: 90px">3</span>
+                  <span class="n" style="left: 8px; top: 72px">2</span>
+                  <span class="n" style="left: 8px; top: 18px">0</span>
+                  <span class="n" style="left: 136px; top: 0">&lt;12&gt;</span>
+                  <span
+                    class="stem"
+                    style="left: 136px; top: 6px; height: 92px"
+                  ></span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Mandolin track (muted -> dimmed, FR-5.1) -->
+            <div class="track trackpanel mutedtrack" data-track="mnd">
+              <div class="tscore">
+                <div class="measure m8">
+                  <span class="mnum">1</span>
+                  <span class="n" style="top: calc(var(--gap) * 4); left: 104px"
+                    >2</span
+                  >
+                  <span
+                    class="stem"
+                    style="left: 104px; top: 54px; height: 38px"
+                  ></span>
+                  <span class="n" style="top: calc(var(--gap) * 5); left: 104px"
+                    >2</span
+                  >
+                  <span
+                    class="stem"
+                    style="left: 104px; top: 66px; height: 26px"
+                  ></span>
+                  <span class="n" style="top: calc(var(--gap) * 6); left: 168px"
+                    >0</span
+                  >
+                  <span
+                    class="stem"
+                    style="left: 168px; top: 78px; height: 14px"
+                  ></span>
+                  <span class="n" style="top: calc(var(--gap) * 7); left: 168px"
+                    >0</span
+                  >
+                  <span
+                    class="stem"
+                    style="left: 168px; top: 90px; height: 2px"
+                  ></span>
+                  <span class="n" style="top: calc(var(--gap) * 2); left: 40px"
+                    >1</span
+                  >
+                  <span
+                    class="stem"
+                    style="left: 40px; top: 30px; height: 62px"
+                  ></span>
+                  <span class="n" style="top: calc(var(--gap) * 3); left: 40px"
+                    >1</span
+                  >
+                  <span
+                    class="stem"
+                    style="left: 40px; top: 42px; height: 50px"
+                  ></span>
+                </div>
+                <div class="measure m8 end">
+                  <span class="mnum">2</span>
+                  <span class="n" style="top: calc(var(--gap) * 6); left: 72px"
+                    >0</span
+                  >
+                  <span
+                    class="stem"
+                    style="left: 72px; top: 78px; height: 14px"
+                  ></span>
+                  <span class="n" style="top: calc(var(--gap) * 7); left: 72px"
+                    >0</span
+                  >
+                  <span
+                    class="stem"
+                    style="left: 72px; top: 90px; height: 2px"
+                  ></span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Banjo track (drone string distinct, FR-8.2.2) -->
+            <div class="track trackpanel" data-track="bnjo">
+              <div class="tscore">
+                <div class="measure b5">
+                  <span class="mnum">1</span>
+                  <span class="n" style="top: calc(var(--gap) * 2); left: 40px"
+                    >0</span
+                  >
+                  <span
+                    class="stem"
+                    style="left: 40px; top: 42px; height: 38px"
+                  ></span>
+                  <span class="n" style="top: calc(var(--gap) * 1); left: 104px"
+                    >2</span
+                  >
+                  <span
+                    class="stem"
+                    style="left: 104px; top: 24px; height: 56px"
+                  ></span>
+                  <span class="n" style="top: calc(var(--gap) * 3); left: 168px"
+                    >0</span
+                  >
+                  <span
+                    class="stem"
+                    style="left: 168px; top: 60px; height: 20px"
+                  ></span>
+                </div>
+                <div class="measure b5 end">
+                  <span class="mnum">2</span>
+                  <span class="n" style="top: calc(var(--gap) * 1); left: 56px"
+                    >4</span
+                  >
+                  <span
+                    class="stem"
+                    style="left: 56px; top: 24px; height: 56px"
+                  ></span>
+                  <span class="n" style="top: calc(var(--gap) * 2); left: 88px"
+                    >2</span
+                  >
+                  <span
+                    class="stem"
+                    style="left: 88px; top: 42px; height: 38px"
+                  ></span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="dlgo" id="tuning-dlg">
+        <div class="modal">
+          <h2>Custom tuning</h2>
+          <div class="muted" style="font-size: 12px">
+            Open-string fret numbers, strings high → low. (Custom path for the
+            instrument registry, FR-8.1.)
+          </div>
+          <div
+            style="
+              display: grid;
+              grid-template-columns: 1fr 1fr;
+              gap: 8px 12px;
+              margin: 14px 0;
+            "
+          >
+            <div class="field">
+              <label>1 → high e</label
+              ><input class="inp" type="number" min="0" max="24" value="4" />
+            </div>
+            <div class="field">
+              <label>2 → B</label
+              ><input class="inp" type="number" min="0" max="24" value="7" />
+            </div>
+            <div class="field">
+              <label>3 → G</label
+              ><input class="inp" type="number" min="0" max="24" value="10" />
+            </div>
+            <div class="field">
+              <label>4 → D</label
+              ><input class="inp" type="number" min="0" max="24" value="5" />
+            </div>
+            <div class="field">
+              <label>5 → A</label
+              ><input class="inp" type="number" min="0" max="24" value="9" />
+            </div>
+            <div class="field">
+              <label>6 → low E</label
+              ><input class="inp" type="number" min="0" max="24" value="4" />
+            </div>
+          </div>
+          <div style="display: flex; justify-content: flex-end; gap: 8px">
+            <button class="btn" id="tune-cancel">Cancel</button>
+            <button class="btn primary" id="tune-save">Save tuning</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="dlgo" id="addtrack-dlg">
+        <div class="modal">
+          <h2>Add track</h2>
+          <div class="muted" style="font-size: 12px">
+            Instrument picks the tuning presets (FR-8.1); Custom… opens the
+            tuning dialog.
+          </div>
+          <div class="field" style="margin-top: 12px">
+            <label>Instrument</label>
+            <select class="inp" id="add-instr">
+              <option value="gtr">Guitar</option>
+              <option value="bass">Bass</option>
+              <option value="mnd">Mandolin</option>
+              <option value="bnjo">Banjo</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Tuning</label
+            ><select class="inp" id="add-tune"></select>
+          </div>
+          <div style="display: flex; justify-content: flex-end; gap: 8px">
+            <button class="btn" id="add-cancel">Cancel</button>
+            <button class="btn primary" id="add-ok">Add track</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="statusbar">
+        <span class="transport">
+          <button class="tool" id="btn-play" title="Play (Space) — FR-6.1">
+            ▶
+          </button>
+          <button class="tool" title="Stop">⏹</button>
+          <button class="tool" id="btn-metro" title="Metronome — FR-6.2">
+            <svg
+              viewBox="0 0 16 14"
+              style="width: 14px; height: 13px; margin-right: 0"
+              aria-hidden="true"
+            >
+              <path
+                d="M5.5 1.5 h5 l3 11 h-11 z"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.3"
+              />
+              <path
+                d="M8 10.5 L11 3.5"
+                stroke="currentColor"
+                stroke-width="1.3"
+              />
+              <circle cx="11" cy="3.5" r="1" fill="currentColor" />
+            </svg>
+          </button>
+          <button class="tool" title="Loop selection — FR-6.2">
+            <svg
+              viewBox="0 0 16 14"
+              style="width: 14px; height: 13px; margin-right: 0"
+              aria-hidden="true"
+            >
+              <path
+                d="M13 7 A5 5 0 1 1 8 2"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.5"
+              />
+              <polygon points="8,0 8,4.5 11,2.2" fill="currentColor" />
+            </svg>
+          </button>
+        </span>
+        <span class="transport">
+          <span class="muted">Tempo</span>
+          <button class="tool" id="btn-tempo-out" title="Tempo −10 BPM">
+            −
+          </button>
+          <button
+            class="tool"
+            id="btn-tempo"
+            title="Tempo (BPM) — click to reset to 120"
+            style="
+              font-family: ui-monospace, Menlo, Consolas, monospace;
+              min-width: 34px;
+              text-align: center;
+            "
+          >
+            120
+          </button>
+          <button class="tool" id="btn-tempo-in" title="Tempo +10 BPM">
+            +
+          </button>
+          <span class="muted">BPM</span>
+        </span>
+        <span class="grow"></span>
+        <span
+          class="edit-only syncdot"
+          title="All changes synced · offline cache ready — autosave on, no manual save needed"
+          style="display: inline-flex; align-items: center"
+          ><span class="dot" style="color: var(--ok)"></span
+        ></span>
+        <span class="transport">
+          <span class="muted" title="Sheet zoom (FR-3.4.3)">Zoom</span>
+          <button class="tool" id="btn-zoom-out" title="Zoom out (FR-3.4.3)">
+            −
+          </button>
+          <button
+            class="tool"
+            id="btn-zoom"
+            title="Reset zoom to 100%"
+            style="font-family: ui-monospace, Menlo, Consolas, monospace"
+          >
+            100%
+          </button>
+          <button class="tool" id="btn-zoom-in" title="Zoom in">+</button>
+        </span>
+      </div>
+    </section>
+
+    <!-- ================= SCREEN: LIBRARY (F1.2 / F2) ================= -->
+    <section class="screen" data-screen="library">
+      <div class="appbar">
+        <span class="logo">
+          <svg viewBox="0 0 24 24">
+            <path
+              d="M12 2.5c4.7 0 8 3 8 7.2 0 5.9-4.7 10.4-8 11.8-3.3-1.4-8-5.9-8-11.8 0-4.2 3.3-7.2 8-7.2z"
+            />
+          </svg>
+          StringTab
+        </span>
+        <span class="grow"></span>
+        <span class="pill warn"
+          ><span class="dot"></span> 2 changes pending</span
+        >
+        <button class="btn sm">Sync now</button>
+        <span class="songwrap">
+          <button class="tool acctbtn" style="font-size: 13px" title="Account">
+            jdoe ▾
+          </button>
+          <div
+            class="songpop acctpop"
+            style="left: auto; right: 0; width: 230px"
+          >
+            <div class="sh">jdoe · jdoe@example.com</div>
+            <div class="sh">Theme</div>
+            <button data-theme-set="dark">
+              🌙 Dark<span class="k chk">✓</span>
+            </button>
+            <button data-theme-set="light">
+              ☀️ Light<span class="k chk">✓</span>
+            </button>
+            <div class="sh sep"></div>
+            <button class="acct-settings">Account settings…</button>
+            <button class="acct-signout">Sign out</button>
+          </div>
+        </span>
+      </div>
+
+      <div class="wrap">
+        <button
+          class="backpill"
+          id="lib-back"
+          style="display: none"
+          title="Back to the song you came from"
+        >
+          ← Back to Blackbird Riff
+        </button>
+        <h1 style="font-size: 20px; margin-bottom: 14px">My Library</h1>
+
+        <div class="banner">
+          <span class="dot" style="color: var(--warn)"></span>
+          <span
+            ><strong>2 changes pending</strong> — you’re working offline; edits
+            will sync when you’re back online (FR-1.2.3).</span
+          >
+          <span class="grow" style="flex: 1"></span>
+          <button class="btn sm">Sync now</button>
+        </div>
+
+        <div class="libtoolbar">
+          <div class="search">
+            <input class="inp" placeholder="Search by title or artist…" />
+          </div>
+          <select class="inp" style="width: auto">
+            <option>Sort: Updated ▾</option>
+            <option>Sort: Title</option>
+          </select>
+          <span style="flex: 1"></span>
+          <button class="btn primary">＋ New song</button>
+          <button class="btn">Import .tef</button>
+          <button class="btn">Export all</button>
+          <button class="btn" title="Account backup (FR-1.2.4)">Backup…</button>
+        </div>
+
+        <table>
+          <thead>
+            <tr>
+              <th>Title</th>
+              <th>Artist</th>
+              <th>Instrument</th>
+              <th>Updated</th>
+              <th>Sharing</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="songtitle">Blackbird Riff</td>
+              <td>J. Doe</td>
+              <td><span class="chip gtr">Guitar</span></td>
+              <td class="muted">2 hours ago</td>
+              <td><span class="badge public">Public</span></td>
+              <td class="actions">
+                <button class="btn sm">Edit</button>
+                <button class="btn sm">⋯</button>
+              </td>
+            </tr>
+            <tr>
+              <td class="songtitle">Cascade — mandolin study</td>
+              <td>J. Doe</td>
+              <td><span class="chip mnd">Mandolin</span></td>
+              <td class="muted">Yesterday</td>
+              <td><span class="badge private">Private</span></td>
+              <td class="actions">
+                <button class="btn sm">Edit</button>
+                <button class="btn sm">⋯</button>
+              </td>
+            </tr>
+            <tr>
+              <td class="songtitle">Arkansas Traveler</td>
+              <td>Traditional</td>
+              <td><span class="chip bnjo">Banjo</span></td>
+              <td class="muted">Dec 18</td>
+              <td><span class="badge shared">Shared · 2 users</span></td>
+              <td class="actions">
+                <button class="btn sm">Edit</button>
+                <button class="btn sm">⋯</button>
+              </td>
+            </tr>
+            <tr>
+              <td class="songtitle">Four-String Blues</td>
+              <td>J. Doe</td>
+              <td><span class="chip bass">Bass</span></td>
+              <td class="muted">Dec 15</td>
+              <td><span class="badge public">Public</span></td>
+              <td class="actions">
+                <button class="btn sm">Edit</button>
+                <button class="btn sm">⋯</button>
+              </td>
+            </tr>
+            <tr>
+              <td class="songtitle">DADGAD sketch #3</td>
+              <td>J. Doe</td>
+              <td><span class="chip gtr">Guitar</span></td>
+              <td class="muted">Dec 12</td>
+              <td><span class="badge private">Private</span></td>
+              <td class="actions">
+                <button class="btn sm">Edit</button>
+                <button class="btn sm">⋯</button>
+              </td>
+            </tr>
+            <tr>
+              <td class="songtitle">Amazing Grace</td>
+              <td>Traditional</td>
+              <td><span class="chip bnjo">Banjo</span></td>
+              <td class="muted">Dec 10</td>
+              <td><span class="badge public">Public</span></td>
+              <td class="actions">
+                <button class="btn sm">Edit</button>
+                <button class="btn sm">⋯</button>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="footnote">
+          <span>6 of 500 songs (account cap, FR-1.2.6)</span>
+          <span
+            >Share links look like
+            <code>stringtab.com/@jdoe/blackbird-riff</code> (FR-10.1.5)</span
+          >
+          <span>Drag &amp; drop a .tef anywhere to import (FR-2.1.1)</span>
+        </div>
+      </div>
+
+      <div class="dropzone" id="dropzone">Drop .tef files to import</div>
+    </section>
+
+    <!-- ================= SCREEN: SIGN IN / REGISTER (F1.1) ================= -->
+    <section class="screen" data-screen="auth">
+      <div class="appbar">
+        <span class="logo">
+          <svg viewBox="0 0 24 24">
+            <path
+              d="M12 2.5c4.7 0 8 3 8 7.2 0 5.9-4.7 10.4-8 11.8-3.3-1.4-8-5.9-8-11.8 0-4.2 3.3-7.2 8-7.2z"
+            />
+          </svg>
+          StringTab
+        </span>
+      </div>
+
+      <div class="authwrap">
+        <div class="card">
+          <div class="seg">
+            <button class="on" data-auth="login">Log in</button>
+            <button data-auth="register">Register</button>
+          </div>
+
+          <form
+            class="authform active"
+            data-form="login"
+            onsubmit="return false;"
+          >
+            <div class="field">
+              <label>Username</label><input class="inp" placeholder="jdoe" />
+            </div>
+            <div class="field">
+              <label>Password</label
+              ><input class="inp" type="password" placeholder="••••••••••••" />
+            </div>
+            <label
+              style="
+                display: flex;
+                gap: 8px;
+                align-items: center;
+                font-size: 13px;
+                margin: 10px 0 16px;
+              "
+            >
+              <input type="checkbox" checked /> Remember me (~30 days)
+            </label>
+            <button class="btn primary" style="width: 100%">Log in</button>
+            <div class="hint" style="margin-top: 12px; text-align: center">
+              <a href="#" style="color: var(--info)">Forgot password?</a> —
+              reset link via email
+            </div>
+          </form>
+
+          <form class="authform" data-form="register" onsubmit="return false;">
+            <div class="field">
+              <label>Username</label>
+              <input class="inp" placeholder="e.g. mountain-picker" />
+              <div class="hint">
+                3–32 chars: a–z, 0–9, “-”, “_”; must start with a letter.
+                Usernames are permanent (FR-1.1.1a).
+              </div>
+            </div>
+            <div class="field">
+              <label>Email</label>
+              <input class="inp" type="email" placeholder="you@example.com" />
+              <div class="hint">
+                Required — we’ll send a verification link before you can log in.
+              </div>
+            </div>
+            <div class="field">
+              <label>Password</label>
+              <input class="inp" type="password" placeholder="••••••••••••" />
+              <div class="hint">At least 12 characters (FR-1.1.7).</div>
+            </div>
+            <button class="btn primary" style="width: 100%; margin-top: 8px">
+              Create account
+            </button>
+            <div class="hint" style="margin-top: 12px; text-align: center">
+              No guest editing — an account is required to create or edit songs
+              (FR-1.1.4).
+            </div>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= SCREEN: SHARE DIALOG (F10.1) ================= -->
+    <section class="screen" data-screen="share">
+      <div class="sharestage">
+        <!-- faded editor skeleton behind the modal -->
+        <div class="skeleton">
+          <div class="appbar">
+            <span class="skel" style="width: 150px; height: 22px"></span
+            ><span class="grow" style="flex: 1"></span
+            ><span class="skel" style="width: 90px; height: 22px"></span>
+          </div>
+          <div class="editorbody">
+            <div class="sidebar">
+              <span
+                class="skel"
+                style="height: 16px; width: 70%; margin-bottom: 14px"
+              ></span>
+              <span
+                class="skel"
+                style="height: 44px; display: block; margin-bottom: 10px"
+              ></span>
+              <span
+                class="skel"
+                style="height: 44px; display: block; margin-bottom: 10px"
+              ></span>
+              <span class="skel" style="height: 44px; display: block"></span>
+            </div>
+            <div class="score">
+              <span
+                class="skel"
+                style="
+                  display: block;
+                  height: 100px;
+                  margin-bottom: 26px;
+                  opacity: 0.6;
+                "
+              ></span>
+              <span
+                class="skel"
+                style="
+                  display: block;
+                  height: 100px;
+                  margin-bottom: 26px;
+                  opacity: 0.6;
+                "
+              ></span>
+              <span
+                class="skel"
+                style="display: block; height: 100px; opacity: 0.6"
+              ></span>
+            </div>
+          </div>
+        </div>
+
+        <div class="modal">
+          <button class="x">✕</button>
+          <h2>Share — Blackbird Riff</h2>
+          <div class="muted" style="font-size: 12px">
+            Viewers get a read-only shared view; they can’t edit (F10).
+          </div>
+
+          <div class="urlrow">
+            <input
+              class="inp"
+              value="https://stringtab.com/@jdoe/blackbird-riff"
+              readonly
+            />
+            <button class="btn">Copy</button>
+          </div>
+
+          <div class="toggleline">
+            <div class="grow">
+              <div class="tl-t">Make public</div>
+              <div class="tl-d">
+                Anyone with the link can view — no account needed (FR-10.1.1).
+              </div>
+            </div>
+            <button class="switch on" aria-label="toggle public"></button>
+          </div>
+
+          <div class="toggleline">
+            <div class="grow">
+              <div class="tl-t">Allow .tef download</div>
+              <div class="tl-d">
+                Enabled by default; server-enforced per song or account-wide
+                (FR-10.1.3).
+              </div>
+            </div>
+            <button class="switch on" aria-label="toggle download"></button>
+          </div>
+
+          <div class="toggleline" style="padding-bottom: 4px">
+            <div class="grow">
+              <div class="tl-t">Share with specific users</div>
+            </div>
+          </div>
+          <div class="urlrow" style="margin: 8px 0">
+            <input class="inp" placeholder="username…" />
+            <button class="btn primary">Share</button>
+          </div>
+
+          <div class="grantrow">
+            <span
+              class="avatar"
+              style="width: 24px; height: 24px; font-size: 10px"
+              >jd</span
+            >
+            <span class="grow"
+              ><strong>jdoe</strong> <span class="muted">(you)</span></span
+            >
+            <span class="badge private">Owner</span>
+          </div>
+          <div class="grantrow">
+            <span
+              class="avatar"
+              style="
+                width: 24px;
+                height: 24px;
+                font-size: 10px;
+                background: var(--info);
+                color: #04121c;
+              "
+              >me</span
+            >
+            <span class="grow"><strong>melly</strong></span>
+            <span class="gdate">shared Dec 14</span>
+            <button class="btn sm">Revoke</button>
+          </div>
+          <div class="grantrow">
+            <span
+              class="avatar"
+              style="
+                width: 24px;
+                height: 24px;
+                font-size: 10px;
+                background: var(--muted);
+              "
+              >tf</span
+            >
+            <span class="grow"><strong>tabfan42</strong></span>
+            <span class="gdate">shared Dec 18</span>
+            <button class="btn sm">Revoke</button>
+          </div>
+
+          <div
+            style="display: flex; justify-content: flex-end; margin-top: 16px"
+          >
+            <button class="btn primary">Done</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <script>
+      // screen switching
+      document.querySelectorAll('.mockbar [data-go]').forEach(function (b) {
+        b.addEventListener('click', function () {
+          document.querySelectorAll('.mockbar [data-go]').forEach(function (x) {
+            x.classList.toggle('on', x === b);
+          });
+          document.querySelectorAll('.screen').forEach(function (s) {
+            s.classList.toggle('active', s.dataset.screen === b.dataset.go);
+          });
+          var go = b.dataset.go;
+          if (go !== 'library') window._libFrom = false;
+          if (go === 'library' && !window._libFrom) {
+            var lb = document.getElementById('lib-back');
+            if (lb) lb.style.display = 'none';
+          }
+          window.scrollTo(0, 0);
+        });
+      });
+      // theme toggle (FR-7.3) — mock bar + account menu stay in sync
+      (function () {
+        function syncChecks() {
+          var t = document.documentElement.dataset.theme;
+          document.querySelectorAll('[data-theme-set]').forEach(function (x) {
+            var c = x.querySelector('.chk');
+            if (c)
+              c.style.visibility =
+                x.dataset.themeSet === t ? 'visible' : 'hidden';
+          });
+        }
+        document.querySelectorAll('[data-theme-set]').forEach(function (b) {
+          b.addEventListener('click', function () {
+            document.documentElement.dataset.theme = b.dataset.themeSet;
+            document.querySelectorAll('[data-theme-set]').forEach(function (x) {
+              x.classList.toggle('on', x === b);
+            });
+            syncChecks();
+          });
+        });
+        syncChecks();
+      })();
+      // account menu: theme + account actions, opened from the avatar
+      (function () {
+        document.querySelectorAll('.acctbtn').forEach(function (b) {
+          b.addEventListener('click', function (e) {
+            e.stopPropagation();
+            var pop = b.parentElement.querySelector('.acctpop');
+            var was = pop.classList.contains('open');
+            document.querySelectorAll('.acctpop').forEach(function (p) {
+              p.classList.remove('open');
+            });
+            if (!was) pop.classList.add('open');
+          });
+        });
+        document.addEventListener('click', function (e) {
+          if (e.target.closest('.acctpop')) return;
+          document.querySelectorAll('.acctpop').forEach(function (p) {
+            p.classList.remove('open');
+          });
+        });
+        document.querySelectorAll('.acct-signout').forEach(function (b) {
+          b.addEventListener('click', function () {
+            document.querySelectorAll('.acctpop').forEach(function (p) {
+              p.classList.remove('open');
+            });
+            document.querySelector('.mockbar [data-go="auth"]').click();
+          });
+        });
+      })();
+      // auth segmented control
+      document.querySelectorAll('[data-auth]').forEach(function (b) {
+        b.addEventListener('click', function () {
+          document.querySelectorAll('[data-auth]').forEach(function (x) {
+            x.classList.toggle('on', x === b);
+          });
+          document.querySelectorAll('.authform').forEach(function (f) {
+            f.classList.toggle('active', f.dataset.form === b.dataset.auth);
+          });
+        });
+      });
+      // responsive line-breaking: measures fill to the right margin, wrap the rest.
+      // n = floor(available / slot-pitch); gutters + ruler rebuilt to match.
+      (function () {
+        var PITCH = 256,
+          GUT = 44,
+          LEAD = 18;
+        // strings 1st→5th, top→bottom on the staff. Banjo Open G gDGBD pitches:
+        // D4 B3 G3 D3 G4 — the drone's open "0" is a perfect 4th above the 1st
+        // string (D→G) and an octave above the 3rd string (G3→G4); lowercase 'g'
+        // encodes the octave. Real home: instrument registry tuning presets (03/05 FR-8.1).
+        var TUNES = {
+          gtr: ['E', 'B', 'G', 'D', 'A', 'E'],
+          bass: ['E', 'A', 'D', 'G'],
+          mnd: ['E', 'E', 'D', 'D', 'A', 'A', 'G', 'G'],
+          bnjo: ['D', 'B', 'G', 'D', 'g'],
+        };
+        function wrapTracks() {
+          document.querySelectorAll('.track').forEach(function (track) {
+            var ts = track.querySelector('.tscore');
+            if (!ts) return;
+            var measures = Array.prototype.slice.call(
+              ts.querySelectorAll('.measure'),
+            );
+            ts.querySelectorAll('.system').forEach(function (s) {
+              s.remove();
+            });
+            measures.forEach(function (m) {
+              ts.appendChild(m);
+            });
+            var avail = (track.clientWidth || 0) - LEAD - GUT - 8;
+            var n = Math.max(1, Math.floor(avail / PITCH));
+            var cls = '',
+              m0 = measures[0];
+            if (m0 && m0.classList.contains('m8')) cls = ' m8';
+            if (m0 && m0.classList.contains('b5')) cls = ' b5';
+            var sys = null;
+            measures.forEach(function (m, i) {
+              if (i % n === 0) {
+                sys = document.createElement('div');
+                sys.className = 'system' + cls;
+                ts.appendChild(sys);
+              }
+              sys.appendChild(m);
+            });
+          });
+        }
+        function gutters() {
+          document.querySelectorAll('.sgutter').forEach(function (g) {
+            g.remove();
+          });
+          document.querySelectorAll('.track').forEach(function (track) {
+            var st =
+              window.TRACKS_STATE && window.TRACKS_STATE[track.dataset.track];
+            var letters =
+              TUNES[track.dataset.track] ||
+              (st ? TUNES[st.instr] : null) ||
+              TUNES.gtr;
+            var first = true;
+            track.querySelectorAll('.system').forEach(function (s) {
+              s.classList.remove('wrapped');
+              var gap = 18,
+                off = 0,
+                midK = 2.5;
+              if (s.classList.contains('m8')) {
+                gap = 12;
+                midK = 3.5;
+              }
+              if (s.classList.contains('b5')) {
+                midK = 2;
+              }
+              var g = document.createElement('span');
+              g.className = 'sgutter';
+              if (first) {
+                letters.forEach(function (L, i) {
+                  var e = document.createElement('i');
+                  e.className = 'tunel';
+                  e.textContent = L;
+                  e.style.top = off + gap * i + 'px';
+                  g.appendChild(e);
+                });
+                var ts = document.createElement('span');
+                ts.className = 'tsig';
+                ts.innerHTML = '4<br>4';
+                ts.style.top = off + gap * midK - 17 + 'px';
+                g.appendChild(ts);
+                first = false;
+              } else {
+                s.classList.add('wrapped');
+              }
+              s.insertBefore(g, s.firstChild);
+            });
+          });
+        }
+        function ruler() {
+          var r = document.querySelector('.ruler');
+          if (!r) return;
+          var old = r.querySelector('.rcell');
+          if (old) old.remove();
+          var gt =
+            document.querySelector('.trackpanel.on .system') ||
+            document.querySelector('.track[data-track="gtr"] .system');
+          var n = gt ? gt.querySelectorAll('.measure').length : 4;
+          var W = GUT + n * PITCH;
+          var c = document.createElement('span');
+          c.className = 'rcell';
+          c.style.flex = '0 0 ' + W + 'px';
+          c.style.width = W + 'px';
+          for (var s = 0; s < n * 16; s++) {
+            var k = s % 16;
+            var t = document.createElement('i');
+            t.className =
+              k % 4 === 0 ? 'tickb' : k % 2 === 0 ? 'tick8' : 'tick16';
+            t.style.left = 8 + s * 16 + 'px';
+            c.appendChild(t);
+          }
+          r.appendChild(c);
+        }
+        function layout() {
+          wrapTracks();
+          gutters();
+          ruler();
+        }
+        layout();
+        window.addEventListener('resize', function () {
+          clearTimeout(window._st);
+          window._st = setTimeout(layout, 120);
+        });
+      })();
+      // thin grid-snapped indicator line following the mouse over the canvas
+      (function () {
+        var score = document.querySelector('.score');
+        var line = document.querySelector('.cursorline');
+        var ORIGIN = 80,
+          SLOT = 16; // score pad 10 + tscore 18 + gutter 44 + half-slot 8 = note-slot center
+        score.addEventListener('mousemove', function (e) {
+          var r = score.getBoundingClientRect();
+          var x = e.clientX - r.left + score.scrollLeft;
+          var slot = Math.round((x - ORIGIN) / SLOT);
+          if (slot < 0) slot = 0;
+          line.style.left = ORIGIN + slot * SLOT + 'px';
+          line.style.height = score.scrollHeight + 'px';
+          line.style.display = 'block';
+        });
+        score.addEventListener('mouseleave', function () {
+          line.style.display = 'none';
+        });
+        var play = document.getElementById('btn-play');
+        play.addEventListener('click', function () {
+          play.textContent = play.textContent === '▶' ? '⏸' : '▶';
+        });
+      })();
+      // measure-operations popover
+      (function () {
+        var btn = document.getElementById('btn-measure'),
+          pop = document.getElementById('measurepop');
+        if (!btn) return;
+        btn.addEventListener('click', function (e) {
+          e.stopPropagation();
+          pop.classList.toggle('open');
+        });
+        document.addEventListener('click', function (e) {
+          if (!pop.contains(e.target)) pop.classList.remove('open');
+        });
+      })();
+      // song switcher popover in the editor app bar
+      (function () {
+        var btn = document.getElementById('btn-song'),
+          pop = document.getElementById('songpop');
+        if (!btn) return;
+        btn.addEventListener('click', function (e) {
+          e.stopPropagation();
+          pop.classList.toggle('open');
+        });
+        document.addEventListener('click', function (e) {
+          if (!pop.contains(e.target)) pop.classList.remove('open');
+        });
+        pop.querySelectorAll('button[data-song]').forEach(function (b) {
+          b.addEventListener('click', function () {
+            btn.textContent = b.dataset.song + ' ▾';
+            pop.classList.remove('open');
+          });
+        });
+        document
+          .getElementById('song-browse')
+          .addEventListener('click', function () {
+            pop.classList.remove('open');
+            window._libFrom = true;
+            var lb = document.getElementById('lib-back');
+            lb.style.display = 'inline-flex';
+            lb.textContent = '← Back to ' + btn.textContent.replace(' ▾', '');
+            document.querySelector('.mockbar [data-go="library"]').click();
+          });
+        document
+          .getElementById('lib-back')
+          .addEventListener('click', function () {
+            window._libFrom = false;
+            this.style.display = 'none';
+            document.querySelector('.mockbar [data-go="editor"]').click();
+          });
+      })();
+      // zoom controls live in the status bar (Excel-style); % button resets
+      (function () {
+        var z = 100;
+        var col = document.querySelector('.scorecol');
+        var label = document.getElementById('btn-zoom');
+        function apply() {
+          label.textContent = z + '%';
+          col.style.zoom = z / 100;
+          window.dispatchEvent(new Event('resize'));
+        }
+        document
+          .getElementById('btn-zoom-out')
+          .addEventListener('click', function () {
+            z = Math.max(50, z - 10);
+            apply();
+          });
+        document
+          .getElementById('btn-zoom-in')
+          .addEventListener('click', function () {
+            z = Math.min(200, z + 10);
+            apply();
+          });
+        label.addEventListener('click', function () {
+          z = 100;
+          apply();
+        });
+      })();
+      // tempo stepper (±10 BPM), value click resets — mirrors the zoom control
+      (function () {
+        var v = 120;
+        var label = document.getElementById('btn-tempo');
+        function apply() {
+          label.textContent = v;
+        }
+        document
+          .getElementById('btn-tempo-out')
+          .addEventListener('click', function () {
+            v = Math.max(20, v - 10);
+            apply();
+          });
+        document
+          .getElementById('btn-tempo-in')
+          .addEventListener('click', function () {
+            v = Math.min(300, v + 10);
+            apply();
+          });
+        label.addEventListener('click', function () {
+          v = 120;
+          apply();
+        });
+      })();
+      // song properties: custom-tuning dialog
+      (function () {
+        var dlg = document.getElementById('tuning-dlg');
+        document
+          .getElementById('tune-cancel')
+          .addEventListener('click', function () {
+            dlg.classList.remove('open');
+          });
+        document
+          .getElementById('tune-save')
+          .addEventListener('click', function () {
+            dlg.classList.remove('open');
+          });
+      })();
+      // print sheet (browser print; stylesheet above strips chrome)
+      document
+        .getElementById('btn-print')
+        .addEventListener('click', function () {
+          window.print();
+        });
+      document
+        .getElementById('btn-share')
+        .addEventListener('click', function () {
+          document.querySelector('.mockbar [data-go="share"]').click();
+        });
+      // drag & drop .tef import on the library (FR-2.1.1)
+      (function () {
+        var lib = document.querySelector('.screen[data-screen="library"]');
+        var dz = document.getElementById('dropzone');
+        var depth = 0;
+        lib.addEventListener('dragenter', function (e) {
+          e.preventDefault();
+          depth++;
+          dz.classList.add('on');
+        });
+        lib.addEventListener('dragover', function (e) {
+          e.preventDefault();
+        });
+        lib.addEventListener('dragleave', function () {
+          depth--;
+          if (depth <= 0) {
+            depth = 0;
+            dz.classList.remove('on');
+          }
+        });
+        lib.addEventListener('drop', function (e) {
+          e.preventDefault();
+          depth = 0;
+          dz.classList.remove('on');
+        });
+      })();
+      // read-only (shared) mode: editor state, not a separate screen
+      (function () {
+        var btn = document.getElementById('btn-ro');
+        var sec = document.querySelector('.screen[data-screen="editor"]');
+        function setRo(on) {
+          sec.classList.toggle('ro', on);
+          btn.classList.toggle('on', on);
+        }
+        btn.addEventListener('click', function () {
+          if (!sec.classList.contains('active'))
+            document.querySelector('.mockbar [data-go="editor"]').click();
+          setRo(!sec.classList.contains('ro'));
+        });
+        if (new URLSearchParams(location.search).get('ro') === '1') {
+          if (!sec.classList.contains('active'))
+            document.querySelector('.mockbar [data-go="editor"]').click();
+          setRo(true);
+        }
+      })();
+      // sidebar collapse toggle; re-runs line-breaking after the width change
+      (function () {
+        var b = document.getElementById('btn-side');
+        if (!b) return;
+        b.addEventListener('click', function () {
+          document
+            .querySelector('.screen[data-screen="editor"] .editorbody')
+            .classList.toggle('no-side');
+          window.dispatchEvent(new Event('resize'));
+        });
+      })();
+      // sidebar track rows switch the visible track panel (S/M are separate toggles);
+      // delegated so tracks added later behave the same
+      document
+        .querySelector('.sidebar')
+        .addEventListener('click', function (e) {
+          var r = e.target.closest('.trackrow');
+          if (!r || e.target.closest('.sm-btn')) return;
+          document.querySelectorAll('.sidebar .trackrow').forEach(function (x) {
+            x.classList.toggle('active', x === r);
+          });
+          document.querySelectorAll('.trackpanel').forEach(function (p) {
+            p.classList.toggle('on', p.dataset.track === r.dataset.track);
+          });
+          window.dispatchEvent(new Event('resize'));
+        });
+      // per-track instrument/tuning/capo: follows the selected track;
+      // tuning options are driven by the instrument dropdown
+      (function () {
+        var TUNING_OPTS = {
+          gtr: ['Standard E', 'Drop D', 'Open G', 'DADGAD', 'Custom…'],
+          bass: [
+            '4-string Standard',
+            '5-string Standard',
+            '6-string Standard',
+            'Custom…',
+          ],
+          mnd: ['GDAE (8-string)', 'GDAE octave courses', 'Custom…'],
+          bnjo: ['Open G gDGBD', 'GDAE variant', 'Custom…'],
+        };
+        var NAME = {
+          gtr: '🎸 Guitar',
+          bass: '🎻 Bass',
+          mnd: '🪕 Mandolin',
+          bnjo: '🪕 Banjo',
+        };
+        var STATE = {
+          gtr: { instr: 'gtr', tune: 'Standard E', capo: 2 },
+          mnd: { instr: 'mnd', tune: 'GDAE (8-string)', capo: 0 },
+          bnjo: { instr: 'bnjo', tune: 'Open G gDGBD', capo: 0 },
+        };
+        window.TRACKS_STATE = STATE;
+        var selInstr = document.getElementById('sel-track-instr');
+        var selTune = document.getElementById('sel-track-tune');
+        var capoIn = document.getElementById('inp-track-capo');
+        var dlg = document.getElementById('tuning-dlg');
+        function fillTunes(sel, instr, keep) {
+          sel.innerHTML = '';
+          TUNING_OPTS[instr].forEach(function (t) {
+            var o = document.createElement('option');
+            o.textContent = t;
+            sel.appendChild(o);
+          });
+          if (keep && TUNING_OPTS[instr].indexOf(keep) >= 0) sel.value = keep;
+        }
+        function currentKey() {
+          var a = document.querySelector('.trackrow.active');
+          return a ? a.dataset.track : null;
+        }
+        function loadProps(key) {
+          var st = STATE[key];
+          if (!st) return;
+          selInstr.value = st.instr;
+          fillTunes(selTune, st.instr, st.tune);
+          capoIn.value = st.capo;
+        }
+        function saveProps() {
+          var key = currentKey();
+          if (!key) return;
+          var st = STATE[key] || (STATE[key] = {});
+          st.instr = selInstr.value;
+          st.tune = selTune.value;
+          st.capo = +capoIn.value || 0;
+          var row = document.querySelector(
+            '.trackrow[data-track="' + key + '"]',
+          );
+          if (row)
+            row.querySelector('.ttune').textContent =
+              st.tune + (st.capo ? ' · Capo ' + st.capo : '');
+        }
+        selInstr.addEventListener('change', function () {
+          fillTunes(selTune, selInstr.value);
+          saveProps();
+        });
+        selTune.addEventListener('change', function () {
+          if (selTune.value === 'Custom…') {
+            selTune.value = TUNING_OPTS[selInstr.value][0];
+            dlg.classList.add('open');
+            return;
+          }
+          saveProps();
+        });
+        capoIn.addEventListener('input', saveProps);
+        document
+          .querySelector('.sidebar')
+          .addEventListener('click', function (e) {
+            var r = e.target.closest('.trackrow');
+            if (r) loadProps(r.dataset.track);
+          });
+        // add-track dialog: instrument drives the tuning presets
+        var addDlg = document.getElementById('addtrack-dlg');
+        var addInstr = document.getElementById('add-instr'),
+          addTune = document.getElementById('add-tune');
+        function fillAdd() {
+          fillTunes(addTune, addInstr.value);
+        }
+        document
+          .getElementById('btn-addtrack')
+          .addEventListener('click', function () {
+            fillAdd();
+            addDlg.classList.add('open');
+          });
+        addInstr.addEventListener('change', fillAdd);
+        document
+          .getElementById('add-cancel')
+          .addEventListener('click', function () {
+            addDlg.classList.remove('open');
+          });
+        document
+          .getElementById('add-ok')
+          .addEventListener('click', function () {
+            addDlg.classList.remove('open');
+            var seq = (window._trkSeq = window._trkSeq || 0) + 1;
+            var key = 'trk' + seq;
+            STATE[key] = {
+              instr: addInstr.value,
+              tune: addTune.value,
+              capo: 0,
+            };
+            var row = document.createElement('div');
+            row.className = 'trackrow';
+            row.dataset.track = key;
+            row.title = 'Show this track in the score';
+            row.innerHTML =
+              '<div class="grow"><div class="tname">' +
+              NAME[addInstr.value] +
+              '</div><div class="ttune">' +
+              addTune.value +
+              '</div></div>' +
+              '<button class="sm-btn" title="Solo">S</button><button class="sm-btn" title="Mute">M</button>';
+            document
+              .querySelector('.sidebar')
+              .insertBefore(row, document.getElementById('btn-addtrack'));
+            var sysCls =
+              addInstr.value === 'bnjo'
+                ? ' b5'
+                : addInstr.value === 'mnd'
+                  ? ' m8'
+                  : '';
+            var panel = document.createElement('div');
+            panel.className = 'trackpanel';
+            panel.dataset.track = key;
+            panel.innerHTML =
+              '<div class="tscore"><div class="system' +
+              sysCls +
+              '"><div class="measure' +
+              sysCls +
+              '"></div></div></div>';
+            document.querySelector('.score').appendChild(panel);
+            document
+              .querySelectorAll('.sidebar .trackrow')
+              .forEach(function (x) {
+                x.classList.toggle('active', x === row);
+              });
+            document.querySelectorAll('.trackpanel').forEach(function (p) {
+              p.classList.toggle('on', p === panel);
+            });
+            loadProps(key);
+            window.dispatchEvent(new Event('resize'));
+          });
+        loadProps(currentKey());
+      })();
+      // decorative toggles in the share modal
+      document.querySelectorAll('.modal .switch').forEach(function (s) {
+        s.addEventListener('click', function () {
+          s.classList.toggle('on');
+        });
+      });
+      // deep-link support: index.html#library etc., ?theme=light|dark
+      (function () {
+        var h = location.hash.replace('#', '');
+        if (h) {
+          var b = document.querySelector('.mockbar [data-go="' + h + '"]');
+          if (b) b.click();
+        }
+        var t = new URLSearchParams(location.search).get('theme');
+        if (t === 'light' || t === 'dark') {
+          document.documentElement.dataset.theme = t;
+          document.querySelectorAll('[data-theme-set]').forEach(function (x) {
+            x.classList.toggle('on', x.dataset.themeSet === t);
+          });
+        }
+        var tk = new URLSearchParams(location.search).get('track');
+        if (tk) {
+          var r = document.querySelector(
+            '.sidebar .trackrow[data-track="' + tk + '"]',
+          );
+          if (r) r.click();
+        }
+      })();
+    </script>
+  </body>
+</html>

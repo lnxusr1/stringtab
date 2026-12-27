@@ -1,0 +1,87 @@
+-- 0002 — active_slug uniqueness (P2.1 review: tombstone/slug re-take).
+--
+-- DECISION: re-taking a tombstoned song's slug is enabled by a
+-- generated-column unique index, NOT by app-layer rename-on-retake and
+-- NOT by hard-deleting tombstones. Full rationale:
+--
+-- Problem (reviewer-proven live, errno 1062): 03 allows re-taking a
+-- tombstoned song's slug ("the new song wins"), but 0001's
+-- UNIQUE(user_id, slug) spans tombstoned rows too, so the INSERT of the
+-- new song fails against the old tombstone. The naive escape — hard-
+-- delete the tombstone when its slug is retaken — is forbidden by SY-4:
+-- delta mode (?since=) must keep delivering tombstoned songs with
+-- deleted_at so clients with stale caches evict them and drop matching
+-- outbox entries; a deleted tombstone resurrects the song from those
+-- caches. The constraint and the sync model are in direct conflict.
+--
+-- Options evaluated:
+--   (a) rename-on-retake: rewrite the tombstone's slug (e.g. + id
+--       suffix) inside the retake transaction, then insert the new song.
+--       Rejected: needs check-then-insert transaction surgery with a
+--       race window (two concurrent retakes → unique violation on the
+--       generated rename slug, retry loop needed), invents a collision-
+--       free rename scheme, and rewrites history — tombstones would no
+--       longer carry the slug delta consumers saw (eviction is id-keyed
+--       per SY-4 so it is survivable, but it makes tombstones lie).
+--   (b) generated-column unique index: active_slug = slug when the row
+--       is live, NULL when tombstoned; UNIQUE(user_id, active_slug).
+--       InnoDB/MariaDB unique indexes permit unlimited NULLs, so
+--       tombstones drop out of the uniqueness domain entirely while
+--       live songs stay strictly unique. CHOSEN.
+--   (c) hard-delete tombstones on retake. Rejected: breaks SY-4
+--       eviction (stale-cache resurrection) — see above.
+--
+-- Why (b) wins on the spec's own terms:
+--   * SY-4: tombstones keep their original slug and survive — delta
+--     consumers evict by id exactly as before, nothing to rewrite.
+--   * SY-3: the ?since= delta boundary reads updated_at; this change
+--     touches no timestamp semantics.
+--   * Q10/03 slug_history: redirects are app-layer rows, unaffected by
+--     the index; on retake the app (P2.3) removes the conflicting
+--     slug_history entry per 03 ("the new song wins"), which now
+--     actually succeeds because the index no longer blocks the INSERT.
+--   * The shares table header already reasons this way ("NULL grantee
+--     ... defeats a plain unique index") — here the NULL semantics are
+--     the feature, not the obstacle.
+--   * Zero app-layer constraint logic: the index enforces atomically at
+--     INSERT/UPDATE time; no transactions, no retry loops, no renames.
+--
+-- Implementation notes:
+--   * CASE WHEN is used instead of MariaDB's IF() shorthand — standard
+--     SQL, deterministic, allowed in generated columns.
+--   * STORED (not VIRTUAL): indexing a virtual column is a later
+--     MariaDB addition; STORED is unambiguous on every supported
+--     version, and slug/deleted_at churn is rare so the storage cost
+--     is negligible.
+--   * The plain KEY (user_id, slug) replaces the dropped unique index
+--     for share-URL lookups (/@username/slug must still find
+--     tombstoned rows to answer 404 song_not_found).
+--   * Idempotency/crash story: the whole change is ONE ALTER statement
+--     — MariaDB ≥10.6 atomic DDL makes it all-or-nothing, so a crash
+--     mid-run leaves the version unrecorded and the re-run re-executes
+--     it cleanly (the runner's stated contract; no IF NOT EXISTS dance
+--     is possible for columns).
+--
+-- P2.3 implementation plan (app layer, NOT this migration):
+--   1. create: 409 slug_taken only against ACTIVE songs of the user
+--      (SELECT WHERE deleted_at IS NULL); tombstoned slugs are simply
+--      free — the index guarantees correctness even under races.
+--   2. slug edit: UPDATE slug + INSERT slug_history (user, old_slug,
+--      song) for the Q10 redirect; 409 slug_taken if another ACTIVE
+--      song holds the target slug.
+--   3. retake: INSERT of the new song succeeds against a tombstoned
+--      slug; then DELETE the conflicting slug_history entry (user,
+--      slug) per 03 so the redirect does not point at a dead song.
+--   4. redirect resolution: /@username/slug → active song wins; else
+--      slug_history target (404 if that song is tombstoned/unknown).
+--
+-- No comment line in this file may end with ';' — the migration runner
+-- splits statements on end-of-line semicolons, comments included.
+
+ALTER TABLE songs
+    ADD COLUMN active_slug VARCHAR(200)
+        GENERATED ALWAYS AS (CASE WHEN deleted_at IS NULL THEN slug ELSE NULL END) STORED
+        AFTER slug,
+    ADD UNIQUE KEY uq_songs_active_slug (user_id, active_slug),
+    ADD KEY idx_songs_user_slug (user_id, slug),
+    DROP INDEX uq_songs_user_slug;
