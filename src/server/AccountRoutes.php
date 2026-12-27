@@ -169,7 +169,7 @@ final class AccountRoutes
             return new Response(
                 200,
                 ['ok' => true],
-                ['Set-Cookie' => SessionCookie::cleared($config)],
+                ['Set-Cookie' => SessionCookie::cleared($config, $request->https)],
             );
         });
     }

@@ -25,6 +25,13 @@ final class Request
      * @param array<string, mixed>       $body    parsed JSON object (empty array when no body)
      * @param array<string, string>      $cookies $_COOKIE
      * @param array<string, string>      $headers lowercased header name → value
+     * @param bool                       $https   true when the request arrived over TLS
+     *                                            ($_SERVER['HTTPS']). Scheme detection
+     *                                            stays here so handlers never touch
+     *                                            superglobals (2026-12-27 security
+     *                                            review, SEC-003: the session cookie
+     *                                            gains Secure on HTTPS requests even
+     *                                            when SESSION_COOKIE_SECURE=0).
      */
     public function __construct(
         public readonly string $method,
@@ -34,6 +41,7 @@ final class Request
         public readonly array $cookies,
         public readonly array $headers,
         public readonly string $clientIp,
+        public readonly bool $https = false,
     ) {
     }
 
@@ -64,6 +72,7 @@ final class Request
             cookies: $_COOKIE ?? [],
             headers: $headers,
             clientIp: (string) ($_SERVER['REMOTE_ADDR'] ?? 'unknown'),
+            https: (($_SERVER['HTTPS'] ?? 'off') !== 'off' && $_SERVER['HTTPS'] !== ''),
         );
     }
 

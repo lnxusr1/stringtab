@@ -32,6 +32,19 @@ export default tseslint.config(
     },
   },
   {
+    // public/theme-init.js — the pre-paint browser script extracted
+    // from index.html so the CSP can be strict `script-src 'self'`
+    // (2026-12-27 security review, SEC-002). Plain browser script,
+    // no module system; these are exactly the globals it touches.
+    files: ['public/**/*.js'],
+    languageOptions: {
+      globals: {
+        localStorage: 'readonly',
+        document: 'readonly',
+      },
+    },
+  },
+  {
     // P3.6 review item 1: the INTERACTION SURFACE (state/render/
     // components) carries NO console logging — a DEBUG-PLACE
     // console.error(+stack trace) on every placement shipped in a prod

@@ -40,6 +40,52 @@ use StringTab\Server\Router;
 $repoRoot = dirname(__DIR__, 3);
 $staticDir = realpath(getenv('STATIC_DIR') ?: $repoRoot . '/dist') ?: false;
 
+/**
+ * Security response headers (2026-12-27 security review, SEC-002 /
+ * SEC-005). Applied ONCE per request, up front — the php -S router
+ * script runs for every request, so every response this shell emits
+ * (API envelopes, static files, SPA fallback, error paths) carries
+ * them.
+ *
+ *   - CSP: strict script-src 'self' (the pre-paint theme script lives
+ *     in public/theme-init.js precisely so no 'unsafe-inline' is
+ *     needed for scripts). style-src keeps 'unsafe-inline' for the
+ *     index.html <style> block. frame-ancestors 'none' kills
+ *     clickjacking (X-Frame-Options is the legacy belt-and-braces).
+ *   - X-Content-Type-Options: nosniff stops MIME sniffing.
+ *   - Referrer-Policy: no-referrer — verification/reset tokens ride
+ *     URL fragments; never leak anything in Referer.
+ *   - X-Powered-By stripped (SEC-005): production hosts additionally
+ *     set expose_php=Off (docs/ops-runbook.md §8).
+ *
+ * HSTS is deliberately NOT set here: this shell serves plain http in
+ * dev; the production vhost directives (TLS + HSTS) are documented in
+ * docs/ops-runbook.md §8.
+ */
+function sendSecurityHeaders(): void
+{
+    header_remove('X-Powered-By');
+    header(
+        "Content-Security-Policy: "
+        . "default-src 'self'; "
+        . "script-src 'self'; "
+        . "style-src 'self' 'unsafe-inline'; "
+        . "img-src 'self' data:; "
+        . "font-src 'self'; "
+        . "connect-src 'self'; "
+        . "worker-src 'self'; "
+        . "manifest-src 'self'; "
+        . "frame-ancestors 'none'; "
+        . "base-uri 'none'; "
+        . "form-action 'self'"
+    );
+    header('X-Content-Type-Options: nosniff');
+    header('X-Frame-Options: DENY');
+    header('Referrer-Policy: no-referrer');
+}
+
+sendSecurityHeaders();
+
 /** Emit a Response and finish. */
 function sendResponse(Response $response): void
 {
@@ -127,9 +173,9 @@ if (str_starts_with($path, '/api')) {
         if ($request->method !== 'GET') {
             $origin = $request->header('origin');
             if ($origin !== null && $origin !== '') {
-                $scheme = (($_SERVER['HTTPS'] ?? 'off') !== 'off' && $_SERVER['HTTPS'] !== '')
-                    ? 'https'
-                    : 'http';
+                // Scheme detection lives in Request::fromGlobals (the
+                // superglobal stays confined there — Request docblock).
+                $scheme = $request->https ? 'https' : 'http';
                 $sameOrigin = $scheme . '://' . (string) ($_SERVER['HTTP_HOST'] ?? '');
                 if ($origin !== $sameOrigin
                     && !in_array($origin, $config->allowedOrigins, true)

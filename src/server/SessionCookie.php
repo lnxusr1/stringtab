@@ -6,10 +6,12 @@ namespace StringTab\Server;
 
 /**
  * Session cookie plumbing (02 §Backend Session design / Q6):
- * httpOnly, SameSite=Lax, Secure only when SESSION_COOKIE_SECURE=1
- * (dev serves plain http — a Secure cookie there would simply not be
- * sent back, which reads as "login does nothing" and wastes an
- * afternoon).
+ * httpOnly, SameSite=Lax, Secure when SESSION_COOKIE_SECURE=1 OR the
+ * request arrived over HTTPS (2026-12-27 security review, SEC-003:
+ * defense-in-depth so a TLS deployment that forgets the flag still
+ * never ships the cookie in the clear; plain-http dev is unaffected —
+ * a Secure cookie there would simply not be sent back, which reads as
+ * "login does nothing" and wastes an afternoon).
  *
  * The cookie value is the RAW session id; the DB only ever sees its
  * SHA-256 hash (SessionStore). Max-Age mirrors the server-side session
@@ -18,8 +20,12 @@ namespace StringTab\Server;
  */
 final class SessionCookie
 {
-    public static function build(Config $config, string $rawSessionId, int $maxAgeSeconds): string
-    {
+    public static function build(
+        Config $config,
+        string $rawSessionId,
+        int $maxAgeSeconds,
+        bool $requestIsHttps = false,
+    ): string {
         $parts = [
             $config->sessionName . '=' . $rawSessionId,
             'Path=/',
@@ -27,7 +33,7 @@ final class SessionCookie
             'SameSite=Lax',
             'Max-Age=' . $maxAgeSeconds,
         ];
-        if ($config->sessionCookieSecure) {
+        if ($config->sessionCookieSecure || $requestIsHttps) {
             $parts[] = 'Secure';
         }
 
@@ -35,7 +41,7 @@ final class SessionCookie
     }
 
     /** Clear-the-cookie variant for logout (Max-Age=0, empty value). */
-    public static function cleared(Config $config): string
+    public static function cleared(Config $config, bool $requestIsHttps = false): string
     {
         $parts = [
             $config->sessionName . '=',
@@ -44,7 +50,7 @@ final class SessionCookie
             'SameSite=Lax',
             'Max-Age=0',
         ];
-        if ($config->sessionCookieSecure) {
+        if ($config->sessionCookieSecure || $requestIsHttps) {
             $parts[] = 'Secure';
         }
 

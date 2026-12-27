@@ -196,7 +196,7 @@ final class AuthRoutes
                 return new Response(
                     200,
                     UserService::serialize($user),
-                    ['Set-Cookie' => SessionCookie::build($config, $rawSessionId, $maxAge)],
+                    ['Set-Cookie' => SessionCookie::build($config, $rawSessionId, $maxAge, $request->https)],
                 );
             },
         ));
@@ -214,7 +214,7 @@ final class AuthRoutes
                 return new Response(
                     200,
                     ['ok' => true],
-                    ['Set-Cookie' => SessionCookie::cleared($config)],
+                    ['Set-Cookie' => SessionCookie::cleared($config, $request->https)],
                 );
             },
         ));
@@ -277,6 +277,7 @@ final class AuthRoutes
                             $config,
                             $nextId,
                             $maxAge,
+                            $request->https,
                         );
                     }
                 }
@@ -436,7 +437,7 @@ final class AuthRoutes
                 return new Response(
                     200,
                     UserService::serialize($user),
-                    ['Set-Cookie' => SessionCookie::build($config, $nextId, $maxAge)],
+                    ['Set-Cookie' => SessionCookie::build($config, $nextId, $maxAge, $request->https)],
                 );
             },
         ));

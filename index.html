@@ -5,27 +5,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#0e131b" />
     <title>StringTab</title>
-    <!-- FR-7.3 (P3.6): pre-paint theme. The device choice (the same
-         localStorage key themeStore owns) lands BEFORE first paint —
-         no flash of the wrong theme. The signed-in account theme
-         (Account.settings) refines it once the session probe answers.
-         The literal key duplicates themeStore.THEME_STORAGE_KEY on
-         purpose (this script cannot import the bundle); the store's
-         test pins the pair. -->
-    <script>
-      (function () {
-        var theme = 'dark';
-        try {
-          theme =
-            localStorage.getItem('stringtab.theme') === 'light'
-              ? 'light'
-              : 'dark';
-        } catch (e) {
-          /* storage blocked: the default stands */
-        }
-        document.documentElement.dataset.theme = theme;
-      })();
-    </script>
+    <!-- FR-7.3 (P3.6): pre-paint theme — extracted to its own file so
+         this document carries NO inline script and the app CSP can be
+         strict `script-src 'self'` (2026-12-27 security review,
+         SEC-002). Loaded synchronously (no defer/async) so the theme
+         still lands BEFORE first paint; see public/theme-init.js. -->
+    <script src="/theme-init.js"></script>
     <!-- P2.14 review item 4 (06 exit: installable on desktop + mobile
          Safari): the icon set mirrors src/pwa/icons.ts (the manifest
          list) — SVG for the tab favicon, the opaque 180px tile for

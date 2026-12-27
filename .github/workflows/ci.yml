@@ -6,8 +6,14 @@ jobs:
   check:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      # Pinned to full commit SHAs (2026-12-27 security review,
+      # SEC-004): mutable tags can be repointed by a compromised
+      # upstream, executing arbitrary code with repo/secret access.
+      # Bump deliberately: resolve the new tag's commit via
+      #   gh api repos/<owner>/<repo>/git/ref/tags/<tag>
+      # and re-pin (keep the version comment).
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: 22
           cache: npm

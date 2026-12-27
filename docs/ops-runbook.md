@@ -330,8 +330,8 @@ Gotchas:
 - `MAIL_TRANSPORT=log` on a production host means verification links
   are sitting in a world-readable-ish log instead of reaching the
   user — production runs `MAIL_TRANSPORT=smtp` (the SMTP_* block,
-  02 §Backend). The health endpoint (`GET /api/health`) reports the
-  active transport.
+  02 §Backend; mandatory checklist item — §8). The health endpoint
+  (`GET /api/health`) reports the active transport.
 - The e2e sync suite depends on this capture format (docs/mock-server.md
   "Where did the verification email go?") — changing the line shape
   breaks the suites.
@@ -386,3 +386,72 @@ out on next request.
   what lets the REST of the drill (restore, migrate --status,
   row-count checks) run as the app user; §3 step 6 revokes it again
   before the teardown.
+
+## 8. Production deployment hardening checklist
+
+Added after the 2026-12-27 security review
+(`~/security-reviews/stringtab/SECURITY-REVIEW-2026-12-27.md`,
+findings SEC-002/003/005/009). **Every item is mandatory before the
+first production request is served.** The dev shell
+(`src/server/public/router.php`, `php -S`) already emits the headers
+below so dev/e2e exercise the same posture; production Apache must
+match.
+
+### 8.1 Configuration (repo `.env` on the host)
+
+| Variable                       | Required value                    | Why                                                                                                                                                                              |
+| ------------------------------ | --------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `SESSION_COOKIE_SECURE`        | `1`                               | Session cookie must never ride plain http (SEC-003). Defense-in-depth: requests arriving over HTTPS get `Secure` automatically (`Request::$https`), but set the flag explicitly. |
+| `MAIL_TRANSPORT`               | `smtp` (+ the `SMTP_*` block)     | The default `log` transport writes single-use verify/reset tokens to the app log (SEC-009, §5).                                                                                  |
+| `APP_URL`                      | the real public `https://` origin | Links and CSRF Origin allow-list.                                                                                                                                                |
+| `AUTH_RATE_LIMIT_PER_MIN` etc. | keep defaults (10/60/30)          | The 300/min dev override exists only to keep local test runs from tripping 429s.                                                                                                 |
+
+### 8.2 TLS + response headers (Apache vhost)
+
+Terminate TLS, then set the same headers the dev shell sets
+(`router.php` → `sendSecurityHeaders()`):
+
+```apache
+# SEC-002 — security headers (vhost or directory context)
+Header always set Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'"
+Header always set X-Content-Type-Options "nosniff"
+Header always set X-Frame-Options "DENY"
+Header always set Referrer-Policy "no-referrer"
+
+# HSTS once TLS is live (one-year preload-eligible policy; tune to taste)
+Header always set Strict-Transport-Security "max-age=31536000; includeSubDomains"
+
+# SEC-005 — stop disclosing the PHP version
+Header always unset X-Powered-By
+```
+
+And in the PHP config (php.ini / pool config):
+
+```ini
+expose_php = Off
+```
+
+Requires `mod_headers` (`a2enmod headers`). Note: a CSP `script-src
+'sself'` policy depends on the pre-paint theme script living in
+`public/theme-init.js` — do not re-inline it into `index.html`.
+
+### 8.3 Post-deploy verification
+
+```bash
+# headers present (SEC-002/005):
+curl -sI https://<prod>/ | grep -iE 'content-security|x-frame|x-content-type|referrer|strict-transport|x-powered-by'
+#   expect: CSP, X-Frame-Options, X-Content-Type-Options, Referrer-Policy,
+#   HSTS present; X-Powered-By ABSENT.
+
+# session cookie carries Secure after login (SEC-003):
+curl -si https://<prod>/api/auth/login -H 'Content-Type: application/json' \
+  -d '{"login":"<test>","password":"<test>"}' | grep -i 'set-cookie'
+#   expect: HttpOnly; SameSite=Lax; Secure
+
+# mail transport is smtp, not log (SEC-009):
+curl -s https://<prod>/api/health
+#   expect: transport "smtp"; and no '[stringtab-mail]' lines in the error log.
+```
+
+A production deploy that fails any of these checks is not ready —
+fix the config, re-verify.
