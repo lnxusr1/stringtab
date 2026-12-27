@@ -1782,6 +1782,14 @@ select {
 .library-main {
   flex: 1;
   display: flex;
+  /* align-items: flex-start — WITHOUT it the default stretch sizes
+     the card to the VIEWPORT height instead of its content: the row
+     list then overflows the card with no scrollable overflow anywhere
+     in the chain (#app and this box both report scrollHeight ==
+     clientHeight), and every row past the first viewport is
+     unreachable (owner report: 71 songs, first 14 reachable).
+     Matches .auth-main's recipe. */
+  align-items: flex-start;
   justify-content: center;
   padding: 22px 18px;
   overflow-y: auto;
