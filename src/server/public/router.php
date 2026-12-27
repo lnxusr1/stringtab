@@ -84,7 +84,25 @@ function sendSecurityHeaders(): void
     header('Referrer-Policy: no-referrer');
 }
 
-sendSecurityHeaders();
+sendSecurityHeadersIfNotApache();
+
+/**
+ * Under Apache (mod_php) the vhost sets these via mod_headers
+ * (stringtab-app.inc). Emitting them here too would DUPLICATE every
+ * header on /api responses — and the vhost cannot dedupe them:
+ * mod_headers processes response headers in the fixup phase, which
+ * runs BEFORE mod_php's handler, so `Header always unset` never sees
+ * what PHP adds afterwards (verified live 2026-12-27: CSP/nosniff/
+ * X-Frame-Options/Referrer-Policy each arrived twice on /api).
+ * php -S (dev/e2e, SAPI 'cli') has no vhost, so the shell emits them
+ * itself — same policy string either way; keep the two in sync.
+ */
+function sendSecurityHeadersIfNotApache(): void
+{
+    if (PHP_SAPI !== 'apache2handler' && PHP_SAPI !== 'apache2filter') {
+        sendSecurityHeaders();
+    }
+}
 
 /** Emit a Response and finish. */
 function sendResponse(Response $response): void
