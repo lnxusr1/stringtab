@@ -235,7 +235,7 @@ describe('WhenTheRoll golden decode (multi-track, notes §12 residual)', () => {
     // The location space spans tracks (stringInMeasure split by
     // stringCount — notes §12); per-track note counts:
     const perTrack = tracks.map((t) => flattenNotes(t).length);
-    expect(perTrack).toEqual([261, 258, 238, 306]);
+    expect(perTrack).toEqual([247, 258, 238, 306]);
     expect(result.document.tracks[0].measures).toHaveLength(39);
   });
 
@@ -255,7 +255,10 @@ describe('WhenTheRoll golden decode (multi-track, notes §12 residual)', () => {
     expect(kinds.filter((k) => k === 'v3-drum-change')).toHaveLength(20);
     expect(kinds.filter((k) => k === 'v3-ending')).toHaveLength(3);
     expect(kinds.filter((k) => k === 'v3-line-break')).toHaveLength(1);
-    expect(kinds.filter((k) => k === 'v3-note-unmodeled')).toHaveLength(227);
+    expect(kinds.filter((k) => k === 'v3-note-unmodeled')).toHaveLength(213);
+    // 0xf5 chord-position / special symbols (owner-verified 2026-12-27):
+    // non-note — carried as v3-symbol, never as phantom notes.
+    expect(kinds.filter((k) => k === 'v3-symbol')).toHaveLength(14);
   });
 });
 
@@ -288,7 +291,7 @@ describe.skipIf(
     const result = parseTef(load('Glory To His Name - C Position .tef'));
     expect(result.metadata.magic).toBe('debt');
     expect(result.document.tracks[0].measures).toHaveLength(34);
-    expect(flattenNotes(result.document.tracks[0])).toHaveLength(245);
+    expect(flattenNotes(result.document.tracks[0])).toHaveLength(227);
     expect(result.metadata.title).toBe('Glory To His Name - C Position ');
   });
 });

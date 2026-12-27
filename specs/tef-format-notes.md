@@ -288,8 +288,13 @@ LE32 `-1` (`ff ff ff ff`):
 - **componentType:** fret = (byte & 0x1F) − 1; bit 6 = grace note, bit 7
   = pitch-shifted. Known non-note component types (skipped, not notes):
   `0x33 0x35 0x36 0x37 0x38 0x39 0x3D 0x75 0x78 0x7D 0x7E 0xB6 0xB7
-0xBD 0xBE 0xFD 0xFE` — `0x33`/`0x39`/`0x78` occur in corpus files
-  (mountain_music, Blackberry Blossom, WhenTheRoll).
+0xBD 0xBE 0xF5 0xFD 0xFE` — `0x33`/`0x39`/`0x78` occur in corpus files
+  (mountain_music, Blackberry Blossom, WhenTheRoll). `0xF5` joined the
+  list 2026-12-27 on owner verification (Glory To His Name .tef +
+  TablEdit screenshot): its fret field is a chord-position / special-
+  symbol id, NOT a fret — TablEdit shows a symbol there with no fret
+  number. Not modeled; carried losslessly as v3-symbol extras (the
+  components pre-fix decoded as phantom fret-20 notes — owner report).
 - **b0:** duration = bits 0-4, a class enum — 0 whole, 1 dotted half,
   2 whole triplet, 3 half, 4 dotted quarter, 5 half triplet, 6 quarter,
   7 dotted eighth, 8 quarter triplet, 9 eighth, 10 dotted sixteenth,

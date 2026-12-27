@@ -134,7 +134,7 @@ describe('P3.4 multi-track corpus decode', () => {
         layoutTrack(track, result.document.timeSignatures),
       ).not.toThrow();
     }
-    expect(noteCount).toBe(1063);
+    expect(noteCount).toBe(1049);
   });
 
   it('the synthetic multi-track fixture decodes to the mixed-instrument song the e2e renders', () => {

@@ -305,6 +305,10 @@ export const V3_NON_NOTE_COMPONENT_TYPES: ReadonlySet<number> = new Set([
   0xb7, // ending
   0xbd, // beam break
   0xbe, // stem length
+  0xf5, // chord-position / special symbol — owner-verified 2026-12-27
+  // (Glory To His Name .tef + TablEdit screenshot): the fret field is a
+  // symbol id, NOT a fret; TablEdit shows a symbol there, no fret number.
+  // Not modeled — carried losslessly as v3-symbol extras (reemit splice).
   0xfd, // syncopation
   0xfe, // tempo change (decoded into the model tempo map)
 ]);
@@ -325,5 +329,6 @@ export const V3_COMPONENT_KINDS: Readonly<Record<number, string>> = {
   0xb7: 'v3-ending',
   0xbd: 'v3-beam-break',
   0xbe: 'v3-stem-length',
+  0xf5: 'v3-symbol',
   0xfd: 'v3-syncopation',
 };
