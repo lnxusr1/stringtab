@@ -21,9 +21,11 @@
  *    is the UI truth, the engine the audio truth.
  */
 
-import { useSyncExternalStore } from 'preact/compat';
+import { useState, useSyncExternalStore } from 'preact/compat';
 import type { NoteKey } from '../edit/selection';
 import {
+  TEMPO_MAX_BPM,
+  TEMPO_MIN_BPM,
   TEMPO_STEP_BPM,
   ZOOM_STEPS,
   currentTempoBpm,
@@ -39,11 +41,20 @@ import '../playback/playback.css';
 function TempoStepper() {
   const bpm = useEditorStore(currentTempoBpm);
   const act = editorStore.getState;
+  const [draft, setDraft] = useState<string | null>(null);
+  const commitTempoDraft = (): void => {
+    if (draft === null) return;
+    const parsed = Number(draft);
+    if (draft.trim() !== '' && Number.isFinite(parsed)) {
+      act().setTempoBpm(parsed);
+    }
+    setDraft(null);
+  };
   return (
     <span
       class="stepper"
       data-testid="tempo-stepper"
-      title="Tempo (±10 BPM steps on the − / + buttons)"
+      title="Tempo (type a value, or − / + in ±10 BPM steps)"
     >
       <button
         type="button"
@@ -52,14 +63,30 @@ function TempoStepper() {
       >
         −
       </button>
-      {/* Owner decision (2026-12-26): the readout is DISPLAY-ONLY text.
-          It used to be a hidden reset button whose hover highlight
-          suggested a click that did nothing at default values — the
-          owner read it as "highlights but not clickable". The ±10 BPM
-          buttons remain the tempo controls (FR-12.2.1 amended). */}
-      <span class="stepper-value" data-testid="tempo-value">
-        {bpm} BPM
-      </span>
+      {/* Owner report (2026-12-28): ±10-only stepping QUANTIZES the
+          reachable tempos (from 1 BPM: 1, 11, 21, … — 2–10 unreachable)
+          and the 2026-12-26 display-only readout left no way to set an
+          exact BPM at all. The readout is now an editable number input
+          (step 1; the store clamps + rounds); the ±10 buttons stay
+          (FR-12.2.1). Draft state keeps typing out of the sync lane
+          until blur/Enter commits. */}
+      <input
+        type="number"
+        class="stepper-value-input"
+        data-testid="tempo-value"
+        aria-label="Tempo in BPM"
+        min={TEMPO_MIN_BPM}
+        max={TEMPO_MAX_BPM}
+        step={1}
+        value={draft ?? String(bpm)}
+        onChange={(e) =>
+          setDraft((e.target as HTMLInputElement).value)
+        }
+        onBlur={commitTempoDraft}
+        onKeyDown={(e) => {
+          if (e.key === 'Enter') commitTempoDraft();
+        }}
+      />
       <button
         type="button"
         aria-label="Increase tempo"

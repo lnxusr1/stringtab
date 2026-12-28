@@ -141,7 +141,7 @@ test.describe('create song (P1.11 / FR-3.1.1 minimal scope)', () => {
     await expect(page.locator('[data-testid="song-title"]')).toHaveText(
       NEW_SONG_TITLE,
     );
-    await expect(page.locator('[data-testid="tempo-value"]')).toHaveText(
+    await expect(page.locator('[data-testid="tempo-value"]')).toHaveValue(
       '120 BPM',
     );
     await expect(page.locator('.canvas-zone g.measure')).toHaveCount(4);

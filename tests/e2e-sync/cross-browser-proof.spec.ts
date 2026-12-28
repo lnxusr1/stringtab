@@ -97,8 +97,8 @@ test('cross-browser: register on A + create; log in on B — present, editable, 
   // editor default only resolves from the root.
   await pageB.goto(`${BASE_URL}/`);
   await expect(pageB.locator('[data-testid="editor-shell"]')).toBeVisible();
-  await expect(pageB.locator('[data-testid="tempo-value"]')).toHaveText(
-    '130 BPM',
+  await expect(pageB.locator('[data-testid="tempo-value"]')).toHaveValue(
+    '130',
   );
   await pageB.locator('[aria-label="Increase tempo"]').click(); // 130 → 140
   await waitForOutboxCount(pageB, 1);
@@ -123,8 +123,8 @@ test('cross-browser: register on A + create; log in on B — present, editable, 
     "A's cache reflects B's edit",
   );
   await pageA.reload();
-  await expect(pageA.locator('[data-testid="tempo-value"]')).toHaveText(
-    '140 BPM',
+  await expect(pageA.locator('[data-testid="tempo-value"]')).toHaveValue(
+    '140',
   );
 
   await contextA.close();

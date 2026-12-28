@@ -87,7 +87,7 @@ test.describe('editor shell (P1.10)', () => {
     page,
   }) => {
     await openEditor(page);
-    await expect(page.locator('[data-testid="tempo-value"]')).toHaveText(
+    await expect(page.locator('[data-testid="tempo-value"]')).toHaveValue(
       '120 BPM',
     );
     await page
@@ -95,7 +95,7 @@ test.describe('editor shell (P1.10)', () => {
         '[data-testid="tempo-stepper"] button[aria-label="Increase tempo"]',
       )
       .click();
-    await expect(page.locator('[data-testid="tempo-value"]')).toHaveText(
+    await expect(page.locator('[data-testid="tempo-value"]')).toHaveValue(
       '130 BPM',
     );
     // The − button resets (the readout is display-only text now —
@@ -105,7 +105,7 @@ test.describe('editor shell (P1.10)', () => {
         '[data-testid="tempo-stepper"] button[aria-label="Decrease tempo"]',
       )
       .click();
-    await expect(page.locator('[data-testid="tempo-value"]')).toHaveText(
+    await expect(page.locator('[data-testid="tempo-value"]')).toHaveValue(
       '120 BPM',
     );
     await expect(page.locator('[data-testid="tempo-value"]')).not.toHaveRole(

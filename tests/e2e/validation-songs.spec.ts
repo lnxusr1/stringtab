@@ -158,7 +158,7 @@ for (const fileName of FIXTURE_FILES) {
     await expect(page.locator('[data-testid="song-title"]')).toHaveText(
       fixture.title,
     );
-    await expect(page.locator('[data-testid="tempo-value"]')).toHaveText(
+    await expect(page.locator('[data-testid="tempo-value"]')).toHaveValue(
       `${tempoBpm} BPM`,
     );
     // Full render: every measure and every note of the fixture.

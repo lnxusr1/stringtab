@@ -90,8 +90,8 @@ async function bumpTempo(
       '[data-testid="tempo-stepper"] button[aria-label="Increase tempo"]',
     )
     .click();
-  await expect(page.locator('[data-testid="tempo-value"]')).toHaveText(
-    '130 BPM',
+  await expect(page.locator('[data-testid="tempo-value"]')).toHaveValue(
+    '130',
   );
   return editedAtMs;
 }
@@ -117,8 +117,8 @@ test.describe('local persistence (P1.8 / SR-3)', () => {
 
     const reopened = await context.newPage();
     await openEditor(reopened);
-    await expect(reopened.locator('[data-testid="tempo-value"]')).toHaveText(
-      '130 BPM',
+    await expect(reopened.locator('[data-testid="tempo-value"]')).toHaveValue(
+      '130',
     );
     await expect(reopened.locator('[data-testid="song-title"]')).toHaveText(
       'Seed Riff',
@@ -170,8 +170,8 @@ test.describe('local persistence (P1.8 / SR-3)', () => {
     await page.close();
     const reopened = await context.newPage();
     await openEditor(reopened);
-    await expect(reopened.locator('[data-testid="tempo-value"]')).toHaveText(
-      '130 BPM',
+    await expect(reopened.locator('[data-testid="tempo-value"]')).toHaveValue(
+      '130',
     );
   });
 
@@ -193,8 +193,8 @@ test.describe('local persistence (P1.8 / SR-3)', () => {
     await expect(page.locator('[data-testid="song-title"]')).toHaveText(
       'Seed Riff',
     );
-    await expect(page.locator('[data-testid="tempo-value"]')).toHaveText(
-      '120 BPM',
+    await expect(page.locator('[data-testid="tempo-value"]')).toHaveValue(
+      '120',
     );
 
     // Contrast with tests (a)/(b): the SAME cache layer hydrates the

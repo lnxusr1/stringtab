@@ -364,8 +364,8 @@ test('flush-before-swap: an edit inside the debounce window survives the song sw
     // now has ≤2 s before it commits CURRENT state.
     const editStartedAt = Date.now();
     await page.locator('[aria-label="Increase tempo"]').click();
-    await expect(page.locator('[data-testid="tempo-value"]')).toHaveText(
-      '130 BPM',
+    await expect(page.locator('[data-testid="tempo-value"]')).toHaveValue(
+      '130',
     );
 
     // --- SWITCH to song B immediately — inside the debounce window
@@ -415,8 +415,8 @@ test('flush-before-swap: an edit inside the debounce window survives the song sw
     await expect(page.locator('[data-testid="song-title"]')).toHaveText(
       'Flush Proof',
     );
-    await expect(page.locator('[data-testid="tempo-value"]')).toHaveText(
-      '130 BPM',
+    await expect(page.locator('[data-testid="tempo-value"]')).toHaveValue(
+      '130',
     );
 
     // --- The flushed edit reaches the server on the next drain.
@@ -2107,6 +2107,51 @@ test('song-switcher pop (signed in): the browse row is a live sibling below the 
     expect(geometry.appScrollHeight).toBeLessThanOrEqual(
       geometry.appClientHeight,
     );
+  } finally {
+    await page.context().close();
+  }
+});
+
+// Owner report (2026-12-28): the ±10-only stepper quantized the
+// reachable tempos (from 1 BPM: 1, 11, 21, … — 2–10 unreachable) and
+// the display-only readout offered no exact entry. The readout is now
+// an editable number input; this pin is the feature's proof.
+test('the tempo readout is directly editable — any BPM is reachable', async ({
+  browser,
+}) => {
+  test.setTimeout(120_000);
+  const { page } = await setupLibraryPage(browser);
+  const request = page.context().request;
+
+  try {
+    const song = await apiCreateSong(request, {
+      id: crypto.randomUUID(),
+      title: 'Tempo Input',
+      document: testDocument(120),
+    });
+    await triggerDrain(page);
+    await goToLibrary(page);
+    await page
+      .locator(`[data-song-id="${song.id}"] [data-testid="library-row-open"]`)
+      .click();
+    await expect(page.locator('[data-testid="editor-shell"]')).toBeVisible();
+
+    const tempo = page.locator('[data-testid="tempo-value"]');
+    await expect(tempo).toHaveValue('120');
+
+    // Typing reaches what ±10 stepping could never land on.
+    await tempo.fill('45');
+    await tempo.press('Tab');
+    await expect(tempo).toHaveValue('45');
+
+    // The buttons still step ±10 FROM the entered value.
+    await page.locator('[aria-label="Increase tempo"]').click();
+    await expect(tempo).toHaveValue('55');
+
+    // The store clamps out-of-range entry (TEMPO_MIN_BPM).
+    await tempo.fill('0');
+    await tempo.press('Enter');
+    await expect(tempo).toHaveValue('1');
   } finally {
     await page.context().close();
   }

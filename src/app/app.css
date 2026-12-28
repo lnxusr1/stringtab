@@ -470,6 +470,29 @@ button.song-title-trigger:hover {
   font: inherit;
   padding: 2px 4px;
 }
+
+/* Owner report (2026-12-28): the tempo readout became an editable
+   number input (any BPM reachable; ±10 stays on the −/+ buttons).
+   Same footprint as the old readout; native spinners hidden — the
+   buttons are the stepper. */
+.statusbar .stepper-value-input {
+  min-width: 64px;
+  width: 64px;
+  text-align: center;
+  color: var(--text);
+  background: transparent;
+  border: none;
+  font: inherit;
+  padding: 2px 4px;
+  appearance: textfield;
+  -moz-appearance: textfield;
+}
+
+.statusbar .stepper-value-input::-webkit-outer-spin-button,
+.statusbar .stepper-value-input::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
 /* No hover highlight (owner decision 2026-12-26): the readouts are
    display-only text — a hover tint suggested a click that the owner
    experienced as dead (the hidden reset no-ops at default values). */

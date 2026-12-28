@@ -111,8 +111,8 @@ async function buildConflictScenario(
   // editor default only resolves from the root.
   await pageB.goto(`${BASE_URL}/`);
   await expect(pageB.locator('[data-testid="editor-shell"]')).toBeVisible();
-  await expect(pageB.locator('[data-testid="tempo-value"]')).toHaveText(
-    '120 BPM',
+  await expect(pageB.locator('[data-testid="tempo-value"]')).toHaveValue(
+    '120',
   );
 
   // --- Both go OFFLINE and diverge: A → 130, B → 140.
@@ -190,7 +190,7 @@ test('conflict run 1 — keep server: discard local outbox + refetch (SY-2)', as
     await scenario.pageB.reload();
     await expect(
       scenario.pageB.locator('[data-testid="tempo-value"]'),
-    ).toHaveText('130 BPM');
+    ).toHaveValue('130');
   } finally {
     await scenario.contextA.close();
     await scenario.contextB.close();
@@ -236,7 +236,7 @@ test('conflict run 2 — overwrite: re-stamp + re-PUT; the edit propagates back'
     await scenario.pageA.reload();
     await expect(
       scenario.pageA.locator('[data-testid="tempo-value"]'),
-    ).toHaveText('140 BPM');
+    ).toHaveValue('140');
   } finally {
     await scenario.contextA.close();
     await scenario.contextB.close();

@@ -112,8 +112,8 @@ test('offline edit + create survive reload and reconnect, draining without loss'
     await setNavigatorOnline(page, false);
     await expectSyncStatus(page, /Offline/);
     await expectSyncDotState(page, 'offline');
-    await expect(page.locator('[data-testid="tempo-value"]')).toHaveText(
-      '130 BPM',
+    await expect(page.locator('[data-testid="tempo-value"]')).toHaveValue(
+      '130',
     );
 
     // --- RECONNECT: the outbox drains — no loss, conflict path not
