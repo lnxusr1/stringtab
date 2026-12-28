@@ -371,9 +371,22 @@ function layoutMeasureNotes(
   // otherwise the overflow silently straddles the bar line (whole +
   // quarter in 4/4 used to "work"). P2.6's TEF import is untrusted
   // input and depends on this throw.
-  if (cursorSlot > grid.slotsPerMeasure + GRID_OVERFLOW_EPSILON_SLOTS) {
+  // Overflow accounting mirrors the document-builder's onset model:
+  // same-onset notes (chord stacks, polyphonic strings) share ONE slot
+  // window — a voice running under a sustained stack no longer
+  // double-counts into the measure width (owner-verified 2026-12-27,
+  // Ban-AmazingGrace Banjo m4: sequential sum 16 slots in a 9-slot
+  // 9/8 grid; TablEdit fits the measure). The guard is the UNION of
+  // [onset, onset+width) intervals: a single voice genuinely exceeding
+  // the grid still trips it (whole+quarter in 4/4 = end 20 > 16;
+  // half+dotted-quarter in 6/8 = end 7 > 6).
+  let spanEnd = 0;
+  for (const laid of laidOut) {
+    spanEnd = Math.max(spanEnd, laid.startSlot + laid.widthInSlots);
+  }
+  if (spanEnd > grid.slotsPerMeasure + GRID_OVERFLOW_EPSILON_SLOTS) {
     throw new Error(
-      `layoutTrack: measure ${measureIndex} overflows its ${grid.numerator}/${grid.denominator} grid: notes total ${cursorSlot} slots but the measure holds ${grid.slotsPerMeasure}`,
+      `layoutTrack: measure ${measureIndex} overflows its ${grid.numerator}/${grid.denominator} grid: notes total ${spanEnd} slots but the measure holds ${grid.slotsPerMeasure}`,
     );
   }
   return laidOut;

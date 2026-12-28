@@ -16,6 +16,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { parseTef } from './index';
+import { layoutTrack } from '../layout/layoutTrack';
 import type { Note } from '../model/types';
 import { gateLocalOnlySuite } from './testCorpus';
 
@@ -270,6 +271,38 @@ describe('Ban-AmazingGrace golden decode (9/8 time signature)', () => {
     ]);
     expect(result.document.tracks[0].measures).toHaveLength(17);
   });
+
+  it('measure 4 (0-based 3) fails loud today — legacy placement cannot represent the polyphonic run (KNOWN LIMITATION, fix pending)', () => {
+    // Owner-verified ground truth (TablEdit + byte dump, 2026-12-27):
+    // beat 1 is a 3-note strum stack on strings 0/1/2 (MIXED durations
+    // — dotted quarter / dotted quarter / sixteenth) with the brush on
+    // string 1, plus a 0x1d special-symbol marker (string 4) that is
+    // NOT a note. String 2 then runs a hammer-on sixteenth + ghost
+    // quarter UNDER the stack's sustain.
+    //
+    // KNOWN LIMITATION (owner-reported 2026-12-27, OPEN): this
+    // measure's wire positions land on HALF-slot offsets in 9/8 (a
+    // sixteenth = 0.5 of an eighth slot), so it takes LEGACY
+    // cumulative placement (the slotAlignedOf gate) — and the legacy
+    // walk cannot represent the polyphonic run under the stack: the
+    // run is placed sequentially, the measure overflows its 9/8 grid,
+    // and layoutTrack fails loud. The fix needs fractional-onset
+    // placement PLUS export-position consistency (RT-2 byte
+    // stability: the legacy cumulative walk and onset-derived
+    // positions diverge); tracked as the follow-up work item. This
+    // pin records today's loud failure so the fix flips it deliberately.
+    const track = result.document.tracks[0];
+    const notes = track.measures[3].voices[0].notes;
+    // Components decode: the 3-note strum (model strings 3/2/1 — the
+    // file-string→model-string remap, cf. the m37 pin), the brush byte
+    // on the middle note, the 0x1d marker excluded from notes.
+    expect(notes.slice(0, 3).map((n) => n.string)).toEqual([3, 2, 1]);
+    expect(notes[1].effect?.type).toBe('brush');
+    // The loud fail itself (the owner-reported error):
+    expect(() => layoutTrack(track, result.document.timeSignatures)).toThrow(
+      /measure 3 overflows/,
+    );
+  });
 });
 
 describe('Ban-AngelineBaker-Bas golden decode (custom tunings + capo)', () => {
@@ -498,13 +531,17 @@ describe('Ban-AngelineBaker-Bas golden decode (custom tunings + capo)', () => {
       },
       // n4/n5/n6: the slot-8 chord stack (file s1/s2/s3 — the strum the
       // brush reads across). n6 carries the BRUSH byte (data[4]=0x05).
+      // The stack is HEADED by n3 (the hammer-on eighth at the same
+      // onset): owner-verified 2026-12-27 that mixed-duration
+      // same-position stacks are real, so all three strum strings are
+      // members (the old duration-equality guard orphaned n4).
       {
         string: 2,
         fret: 1,
         base: 'half',
         dots: 0,
         onset: 8,
-        chordMember: false,
+        chordMember: true,
         effect: undefined,
       },
       {

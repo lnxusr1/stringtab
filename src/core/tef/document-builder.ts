@@ -249,13 +249,13 @@ function buildMeasures(
     // THE AMBIGUITY GUARD: sub-16th durations make the sixteenth-grid
     // FLOOR collide (a sixty-fourth after a quarter floors onto the
     // quarter's position) — sequential notes, not a stack. A stack is
-    // therefore only inferred when the leader is at least a 16th wide
-    // AND the follower repeats the leader's duration (the strum
-    // pattern every chord book shows). A floor collision always
-    // involves a sub-16th note (leader or follower), so one of the
-    // two guards rejects it; a stack with MIXED durations across its
-    // strings stays sequential (recorded residual — same as the
-    // pre-chord posture).
+    // therefore only inferred when NEITHER side is sub-16th wide (the
+    // floor collision always involves one). MIXED durations across the
+    // stack's strings ARE a stack (owner-verified 2026-12-27,
+    // Ban-AmazingGrace Banjo m4: the beat-1 brush strum carries
+    // dotted-quarter / dotted-quarter / sixteenth on strings 0/1/2 —
+    // the old "follower repeats the leader's duration" guard flattened
+    // it and the sequential sum overflowed the 9/8 grid).
     const notes = ordered.map((placement) =>
       slotAligned
         ? { ...placement.note, onset: onsetOf(placement) }
@@ -333,8 +333,8 @@ function buildMeasures(
         current.note.string !== previous.note.string &&
         !isRest(previous.note) &&
         !isRest(current.note) &&
-        sameDuration(previous.note, current.note) &&
-        widthInSixteenths(previous.note) >= 1
+        widthInSixteenths(previous.note) >= 1 &&
+        widthInSixteenths(current.note) >= 1
       ) {
         notes[i] = { ...notes[i], chordMember: true };
       }

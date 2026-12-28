@@ -64,3 +64,7 @@ tools/server/smtp-harness/*.srl
 # Copyrighted notation reference (the alices_waltz.tef repeat structure
 # screenshot) — local-only testing material, never published.
 specs/screenshots/repeats_imports.png
+
+# Third-party notation references (local-only testing material,
+# never published — same policy as the .tef corpus).
+specs/screenshots/ban_amazing_*.png
