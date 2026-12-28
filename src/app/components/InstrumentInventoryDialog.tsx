@@ -132,7 +132,11 @@ function CustomInstrumentForm({
           onInput={(event) => setName((event.target as HTMLInputElement).value)}
         />
       </label>
-      <TuningStringsEditor strings={strings} onStringsChange={setStrings} />
+      <TuningStringsEditor
+        strings={strings}
+        order={[...strings.keys()].reverse()}
+        onStringsChange={setStrings}
+      />
       <div class="settings-actions">
         <button
           type="button"

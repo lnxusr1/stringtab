@@ -137,7 +137,7 @@ test.describe('mixed-instrument song (P3.4, FR-8.4.1)', () => {
     // Layout-order listings: the drone reads beside the low D.
     await expect(
       page.locator('[data-testid="track-strings-names"]'),
-    ).toHaveText('g D G B D');
+    ).toHaveText('D B G D g');
     await expect(firstSystem.locator('[data-drone="true"]')).toHaveCount(1);
 
     // Switching back to the seed guitar: 6 lines (FR-12.3.4 row

@@ -389,7 +389,11 @@ function TuningEditorDialog({
     >
       <div class="settings-card" ref={cardRef}>
         <h2 class="settings-title">Custom tuning — {track.name}</h2>
-        <TuningStringsEditor strings={strings} onStringsChange={setStrings} />
+        <TuningStringsEditor
+          strings={strings}
+          order={layoutStringOrder(track.instrument.instrumentId, strings.length)}
+          onStringsChange={setStrings}
+        />
         <label class="auth-field">
           <span class="auth-field-label">Save as preset</span>
           <input
@@ -441,8 +445,9 @@ function SelectedTrackSection() {
       })
     | null
   >(null);
-  // Owner review: listings read in LAYOUT order (banjo drone beside
-  // the low D: g D G B D), not model/pitch order.
+  // Owner ruling (2026-12-28): listings read in canvas STRING order
+  // (String 1 = top tab line; banjo open G reads D B G D g) — the same
+  // order the tuning editor's rows and the staff use.
   const layoutOrder = layoutStringOrder(
     track.instrument.instrumentId,
     track.instrument.tuning.strings.length,

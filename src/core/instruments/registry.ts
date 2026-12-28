@@ -140,23 +140,45 @@ export function listInstrumentDefinitions(): readonly InstrumentDefinition[] {
 
 /** Look up one tuning preset of an instrument; `undefined` when either
  *  the instrument or the preset id is unknown. */
+/** Drone string index per instrument (banjo.ts pins droneStringIndex:
+ * 4 — the high-g drone); instruments without a drone: undefined. */
+const DRONE_STRING_INDEX_BY_INSTRUMENT: Record<string, number> = {
+  banjo: 4,
+};
+
 /**
- * Layout string order for DISPLAY listings (owner review, post-P3.6):
- * the order strings sit on the instrument, left to right. On the
- * 5-string banjo the drone (5th string) rides beside the LOW D — so
- * listings read g D G B D, not D G B D g. Chord diagrams keep their
- * own convention (the drone is omitted; core/chords/library.ts).
- * Other instruments lay out low→high, which is the model order.
+ * Display/string order: top→bottom tab lines = String 1..N.
+ *
+ * Owner ruling (2026-12-28): the canvas reads top→bottom string 1..N
+ * — banjo open G = D4 B3 G3 D3 g4 (the drone g4 is string 5, the
+ * BOTTOM line) — and every surface that lists or edits strings (the
+ * sidebar listing, the custom-tuning editor rows) reads the SAME
+ * order, so String N always means the Nth tab line. (The post-P3.6
+ * listing ruling "g D G B D" is superseded by this.)
+ *
+ * The rule holds registry-wide: display = internal order REVERSED
+ * over the non-drone strings, drone line appended last (bottom).
+ * Course instruments store consecutive course pairs in course order
+ * and the canvas renders courses high→low with the course's upper
+ * string on top — for consecutive pairing that permutation IS the
+ * full reversal, so one rule covers the course and solo cases alike
+ * (core/layout/strings.ts pins). Chord diagrams keep their own
+ * convention (the drone is omitted; core/chords/library.ts).
  */
 export function layoutStringOrder(
   instrumentId: string,
   stringCount: number,
 ): readonly number[] {
-  if (instrumentId === 'banjo' && stringCount === 5) {
-    // banjo.ts pins droneStringIndex: 4 (the high g drone).
-    return [4, 0, 1, 2, 3];
+  const drone = DRONE_STRING_INDEX_BY_INSTRUMENT[instrumentId];
+  const solo: number[] = [];
+  for (let index = 0; index < stringCount; index += 1) {
+    if (index !== drone) solo.push(index);
   }
-  return Array.from({ length: stringCount }, (_unused, index) => index);
+  solo.reverse();
+  if (drone !== undefined && drone < stringCount) {
+    return [...solo, drone];
+  }
+  return solo;
 }
 
 export function getTuningPreset(

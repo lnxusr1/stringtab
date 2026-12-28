@@ -35,12 +35,21 @@ for (let midi = MIN_MIDI; midi <= MAX_MIDI; midi += 1) {
 
 export function TuningStringsEditor({
   strings,
+  order,
   onStringsChange,
 }: {
   readonly strings: readonly number[];
+  /** Internal index per DISPLAY row (top→bottom = String 1..N).
+   *  Owner ruling (2026-12-28): rows read in the canvas string order,
+   *  so "String N" always means the Nth tab line (String 1 = top
+   *  line). Existing tracks pass layoutStringOrder(...); a new custom
+   *  instrument (no instrument yet) passes the reversed internal
+   *  order. */
+  readonly order?: readonly number[];
   readonly onStringsChange: (next: number[]) => void;
 }) {
   const errors = validateCustomTuning({ strings });
+  const rowOrder = order ?? strings.map((_unused, index) => index);
 
   const setString = (index: number, midi: number): void => {
     onStringsChange(strings.map((value, i) => (i === index ? midi : value)));
@@ -64,16 +73,16 @@ export function TuningStringsEditor({
   return (
     <>
       <div class="tuning-editor-strings">
-        {strings.map((midi, index) => (
-          <label class="auth-field" key={index}>
-            <span class="auth-field-label">String {index + 1}</span>
+        {rowOrder.map((stringIndex, row) => (
+          <label class="auth-field" key={stringIndex}>
+            <span class="auth-field-label">String {row + 1}</span>
             <select
-              data-testid={`tuning-string-${index}`}
-              aria-label={`String ${index + 1} open string`}
-              value={midi}
+              data-testid={`tuning-string-${row}`}
+              aria-label={`String ${row + 1} open string`}
+              value={strings[stringIndex]}
               onChange={(event) =>
                 setString(
-                  index,
+                  stringIndex,
                   Number((event.target as HTMLSelectElement).value),
                 )
               }

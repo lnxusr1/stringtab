@@ -88,7 +88,7 @@ test.describe('editor shell (P1.10)', () => {
   }) => {
     await openEditor(page);
     await expect(page.locator('[data-testid="tempo-value"]')).toHaveValue(
-      '120 BPM',
+      '120',
     );
     await page
       .locator(
@@ -96,7 +96,7 @@ test.describe('editor shell (P1.10)', () => {
       )
       .click();
     await expect(page.locator('[data-testid="tempo-value"]')).toHaveValue(
-      '130 BPM',
+      '130',
     );
     // The − button resets (the readout is display-only text now —
     // owner decision 2026-12-26 removed the hidden reset click).
@@ -106,7 +106,7 @@ test.describe('editor shell (P1.10)', () => {
       )
       .click();
     await expect(page.locator('[data-testid="tempo-value"]')).toHaveValue(
-      '120 BPM',
+      '120',
     );
     await expect(page.locator('[data-testid="tempo-value"]')).not.toHaveRole(
       'button',

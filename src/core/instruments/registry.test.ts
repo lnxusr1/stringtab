@@ -470,10 +470,12 @@ describe('registry — P5.14 stringed additions (ukulele, fiddle, dobro)', () =>
     expect(ref.droneString).toBeUndefined();
   });
 
-  it('keeps model order for the new non-banjo instruments', () => {
-    expect(layoutStringOrder('ukulele', 4)).toEqual([0, 1, 2, 3]);
-    expect(layoutStringOrder('fiddle', 4)).toEqual([0, 1, 2, 3]);
-    expect(layoutStringOrder('dobro', 6)).toEqual([0, 1, 2, 3, 4, 5]);
+  it('reads display order (String 1 = top tab line) for non-banjo instruments', () => {
+    // Owner ruling (2026-12-28): every surface reads the canvas string
+    // order — internal reversed, String 1 = top line.
+    expect(layoutStringOrder('ukulele', 4)).toEqual([3, 2, 1, 0]);
+    expect(layoutStringOrder('fiddle', 4)).toEqual([3, 2, 1, 0]);
+    expect(layoutStringOrder('dobro', 6)).toEqual([5, 4, 3, 2, 1, 0]);
   });
 });
 
@@ -526,13 +528,13 @@ describe('custom tuning (FR-8.1.3)', () => {
   });
 });
 
-describe('layoutStringOrder (owner review, post-P3.6)', () => {
-  it('puts the banjo drone beside the low D', () => {
-    expect(layoutStringOrder('banjo', 5)).toEqual([4, 0, 1, 2, 3]);
+describe('layoutStringOrder (owner ruling 2026-12-28: canvas string order)', () => {
+  it('reads the banjo top→bottom D4 B3 G3 D3 g4 (drone = string 5, bottom)', () => {
+    expect(layoutStringOrder('banjo', 5)).toEqual([3, 2, 1, 0, 4]);
   });
 
-  it('keeps model order for 4-string banjos and other instruments', () => {
-    expect(layoutStringOrder('banjo', 4)).toEqual([0, 1, 2, 3]);
-    expect(layoutStringOrder('guitar', 6)).toEqual([0, 1, 2, 3, 4, 5]);
+  it('reads display order for 4-string banjos and other instruments', () => {
+    expect(layoutStringOrder('banjo', 4)).toEqual([3, 2, 1, 0]);
+    expect(layoutStringOrder('guitar', 6)).toEqual([5, 4, 3, 2, 1, 0]);
   });
 });
