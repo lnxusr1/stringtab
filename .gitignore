@@ -40,6 +40,7 @@ specs/fixtures/tef-samples/probe-output/
 # stay excluded — they re-serialize non-redistributable material.
 !specs/fixtures/tef-samples/gt-*.tef
 !specs/fixtures/tef-samples/unclouded_day.tef
+!specs/fixtures/tef-samples/will_the_circle_demo.tef
 !specs/fixtures/tef-samples/synthetic/*.tef
 !specs/fixtures/tef-samples/malformed/*.tef
 !specs/fixtures/tef-samples/serializer/golden/golden-gt-guitar.tef

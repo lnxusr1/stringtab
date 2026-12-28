@@ -407,6 +407,17 @@ const PINS: Record<string, Pin> = {
     bpm: 120,
     title: 'synthetic-multitrack-v3',
   },
+  'will_the_circle_demo.tef': {
+    family: 'A',
+    magic: 'tbed',
+    tracks: 2,
+    measures: 17,
+    notes: 247,
+    extras: 39,
+    warnings: 0,
+    bpm: 140,
+    title: 'Will The Circle Be Unbroken',
+  },
 };
 
 function load(relative: string): Uint8Array {
@@ -552,6 +563,11 @@ describe('corpus sweep', () => {
     },
     'mountain_music.tef': { 'pull-off': 1 },
     'unclouded_day.tef': { 'hammer-on': 40, 'pull-off': 6, slide: 36 },
+    'will_the_circle_demo.tef': {
+      'hammer-on': 5,
+      'pull-off': 7,
+      slide: 5,
+    },
     // The owner's fixture (see the PINS analysis entry above): the
     // slide/brush population the decode attributes (12 slides + 1
     // brush across the 5 tracks). Family A (tbed) — stays.

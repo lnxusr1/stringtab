@@ -11,6 +11,8 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { parseTef } from './index';
+import { layoutTrack } from '../layout/layoutTrack';
+import { validateDocument } from '../model/validate';
 import type { Note } from '../model/types';
 import { gateLocalOnlySuite, hasCorpusFixture } from './testCorpus';
 
@@ -212,6 +214,63 @@ describe('mountain_music golden decode (notes §13 — owner-verified)', () => {
       }
     }
     expect(dottedQuarters).toBe(8);
+  });
+});
+
+describe('will_the_circle_demo golden decode (owner-authored demo fixture)', () => {
+  // Owner-authored arrangement (the owner's own TablEdit work, added
+  // 2026-12-28; the header carries the owner's author + copyright
+  // lines). COMMITTED tier, not local-only: the .gitignore negation
+  // publishes it, so CI exercises it ungated.
+  const result = parseTef(load('will_the_circle_demo.tef'));
+  const [banjo, guitar] = result.document.tracks;
+
+  it('decodes the owner\'s header facts', () => {
+    expect(result.metadata.title).toBe('Will The Circle Be Unbroken');
+    expect(result.metadata.author).toBe('Arranged by John M. Brown');
+    expect(result.metadata.initialBpm).toBe(140);
+    expect(result.document.timeSignatures).toEqual([
+      { measureIndex: 0, numerator: 4, denominator: 4 },
+    ]);
+    expect(result.document.keySignatures).toEqual([
+      { measureIndex: 0, key: 'G' },
+    ]);
+  });
+
+  it('decodes the two tracks (owner: banjo solo + guitar backing)', () => {
+    expect(result.document.tracks.map((t) => t.name)).toEqual([
+      'Banjo (Solo)',
+      'Guitar (Backup)',
+    ]);
+    for (const track of result.document.tracks) {
+      expect(track.measures).toHaveLength(17);
+    }
+    // Banjo in open G, guitar in standard E.
+    expect(banjo.instrument.tuning.strings).toEqual([50, 55, 59, 62, 67]);
+    expect(guitar.instrument.tuning.strings).toEqual([40, 45, 50, 55, 59, 64]);
+  });
+
+  it('decodes the note inventories (banjo gestures + guitar stacks)', () => {
+    const banjoNotes = flattenNotes(banjo);
+    const guitarNotes = flattenNotes(guitar);
+    expect(banjoNotes).toHaveLength(121);
+    expect(guitarNotes).toHaveLength(126);
+    expect(
+      [...new Set(banjoNotes.map((n) => n.effect?.type).filter(Boolean))].sort(),
+    ).toEqual(['hammer-on', 'pull-off', 'slide']);
+    // The backing is chord-heavy: most of its notes are stack members.
+    expect(guitarNotes.filter((n) => n.chordMember).length).toBe(60);
+  });
+
+  it('lays out both tracks without overflow and validates clean', () => {
+    expect(() =>
+      layoutTrack(banjo, result.document.timeSignatures),
+    ).not.toThrow();
+    expect(() =>
+      layoutTrack(guitar, result.document.timeSignatures),
+    ).not.toThrow();
+    expect(validateDocument(result.document)).toEqual([]);
+    expect(result.warnings).toEqual([]);
   });
 });
 
