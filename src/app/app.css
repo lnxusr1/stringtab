@@ -3395,14 +3395,18 @@ select {
 }
 
 /* The toolbar's dropdown-type filter chip (owner ruling: "a dropdown
-   type chip ... list all the tags in the system sorted"). */
+   type chip ... list all the tags in the system sorted").
+   Owner report (2026-12-28): the chip's pill radius (999px) read as
+   almost-oval next to the toolbar's rounded rectangles — it now rides
+   the SAME radius as .library-btn (8px) so the filter row's controls
+   share one corner language. */
 .library-tag-filter {
   font: inherit;
   font-size: 13px;
   color: inherit;
   background: var(--panel2);
   border: 1px solid var(--border);
-  border-radius: 999px;
+  border-radius: 8px;
   padding: 6px 10px;
   cursor: pointer;
   max-width: 200px;
