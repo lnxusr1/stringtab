@@ -47,7 +47,7 @@ export async function registerAndVerify(
 ): Promise<void> {
   const email = `${username}@example.com`;
   const register = await request.post(`${baseUrl}/api/auth/register`, {
-    data: { username, password: TEST_PASSWORD, email },
+    data: { username, password: TEST_PASSWORD, email, seed_demo: false },
   });
   expect(
     register.ok(),
@@ -69,7 +69,7 @@ export async function registerUnverified(
 ): Promise<string> {
   const email = `${username}@example.com`;
   const register = await request.post(`${BASE_URL}/api/auth/register`, {
-    data: { username, password: TEST_PASSWORD, email },
+    data: { username, password: TEST_PASSWORD, email, seed_demo: false },
   });
   expect(
     register.ok(),
@@ -618,11 +618,12 @@ export async function waitForSongInCache(
   return record as CachedSongView;
 }
 
-/** A fresh account (no working song yet) lands on the LIBRARY — the
- *  empty-state New Song CTA is the creation path into the editor.
- *  Asserts the landing, takes the CTA, and confirms the editor. */
+/** A fresh account lands on the LIBRARY with the seeded demo song as
+ *  its first row (owner decision 2026-12-28) — the creation path is
+ *  the persistent toolbar button. Asserts the landing, takes the
+ *  button, and confirms the editor. */
 export async function createFirstSongViaLibrary(page: Page): Promise<void> {
   await expect(page.locator('[data-testid="library-view"]')).toBeVisible();
-  await page.locator('[data-testid="library-empty-new-song"]').click();
+  await page.locator('[data-testid="library-new-song"]').click();
   await expect(page.locator('[data-testid="editor-shell"]')).toBeVisible();
 }

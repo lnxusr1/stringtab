@@ -56,6 +56,15 @@ final class AuthRoutes
         );
     }
 
+    /** v4 UUID for the seeded demo song (server-minted, not client). */
+    private static function demoSongId(): string
+    {
+        $bytes = random_bytes(16);
+        $bytes[6] = chr((ord($bytes[6]) & 0x0f) | 0x40);
+        $bytes[8] = chr((ord($bytes[8]) & 0x3f) | 0x80);
+        return vsprintf('%s%s-%s-%s-%s-%s%s%s', str_split(bin2hex($bytes), 4));
+    }
+
     public static function register(Router $router, AppContext $context): void
     {
         $config = $context->config;
@@ -64,6 +73,10 @@ final class AuthRoutes
         $tokens = new TokenStore($context->db(), $config);
         $limiter = new RateLimiter($context->db());
         $authMailer = new AuthMailer(MailerFactory::fromConfig($config), $config);
+        // Demo-song seed lane (owner decision 2026-12-28): built beside
+        // the other services — the register closure captures services,
+        // not $context.
+        $songs = new SongService($context->db(), $config);
 
         // 02 Q7: AUTH_RATE_LIMIT_PER_MIN wraps every state-changing
         // /api/auth/* endpoint (per-IP fixed window).
@@ -86,6 +99,7 @@ final class AuthRoutes
                 $tokens,
                 $authMailer,
                 $config,
+                $songs,
             ): Response {
                 // Validation order pinned by the mock (docs/mock-server.md).
                 $username = $request->requireString('username');
@@ -123,6 +137,43 @@ final class AuthRoutes
                     $password,
                     $displayName !== '' ? $displayName : $username,
                 );
+
+                // Demo-song seed (owner decision 2026-12-28): every new
+                // account's first library song is the owner-authored
+                // demo (DemoSong.php, generated from the owner's TEF) —
+                // an empty library was the first-run cold start. Opt-out:
+                // body `seed_demo: false` skips the seed (the e2e
+                // suite's row-count lanes register without it; the
+                // dedicated e2e pin exercises the default-on path). A
+                // seed failure must not fail registration: the account
+                // exists and the demo is a courtesy, not user data.
+                if (($request->body['seed_demo'] ?? true) !== false) {
+                    try {
+                        $songs->create(
+                            $user['id'],
+                            self::demoSongId(),
+                            DemoSong::TITLE,
+                            DemoSong::ARTIST,
+                            null,
+                            json_decode(
+                                DemoSong::DOCUMENT,
+                                true,
+                                512,
+                                JSON_THROW_ON_ERROR,
+                            ),
+                            DemoSong::SLUG,
+                            [],
+                            null,
+                            DemoSong::COPYRIGHT,
+                        );
+                    } catch (\Throwable $seedError) {
+                        error_log(
+                            '[stringtab-demo-seed] registration seed failed '
+                            . 'for ' . Log::sanitize($user['id']) . ': '
+                            . Log::sanitize($seedError->getMessage()),
+                        );
+                    }
+                }
 
                 $rawToken = $tokens->issue($user['id'], TokenStore::KIND_VERIFY);
                 try {

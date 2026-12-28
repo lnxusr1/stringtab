@@ -758,3 +758,38 @@ test('mailed landing links: truncated or garbage tokens render the friendly erro
     await context.close();
   }
 });
+
+// Demo-song seed (owner decision 2026-12-28): the DEFAULT registration
+// seeds the owner-authored demo (will_the_circle_demo.tef, via the
+// generated DemoSong.php constant) as the account's first library song.
+// The shared register helpers opt OUT (seed_demo: false) so the
+// suite's row-count lanes stay honest; this pin is the default-on path.
+test('a default registration seeds the owner-authored demo song', async ({
+  page,
+}) => {
+  const username = `e2e-demo-seed-${Date.now()}`;
+  const email = `${username}@example.com`;
+  const register = await page.request.post(`${BASE_URL}/api/auth/register`, {
+    data: { username, password: TEST_PASSWORD, email },
+  });
+  expect(register.ok()).toBeTruthy();
+
+  const verifyLink = await waitForVerifyLink(email);
+  await page.goto(verifyLink);
+  await expect(page.locator('[data-testid="verify-success"]')).toBeVisible();
+
+  await page.locator('[data-testid="goto-login"]').click();
+  await page.locator('[data-testid="auth-input-identifier"]').fill(username);
+  await page
+    .locator('[data-testid="auth-input-password"]')
+    .fill(TEST_PASSWORD);
+  await page.locator('[data-testid="login-submit"]').click();
+
+  // Fresh account → library landing → the demo song is the first row.
+  await expect(page.locator('[data-testid="library-view"]')).toBeVisible();
+  await expect(
+    page
+      .locator('[data-testid="library-list"]')
+      .getByText('Will The Circle Be Unbroken'),
+  ).toBeVisible();
+});
