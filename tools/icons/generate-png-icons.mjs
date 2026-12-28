@@ -14,12 +14,12 @@
  * src/app/components/BrandMark.tsx (24-unit viewBox) — so the favicon
  * and the PWA tiles carry the same identity as the in-app header
  * logo (the P0 scaffold's three horizontal bars are retired).
- * public/icons/icon.svg places the 24-unit path with
+ * public/brand/icon.svg places the 24-unit path with
  * translate(8, 8) scale(2) (24 * 2 = 48 + 8px padding per side = 64);
  * this generator mirrors that placement and rasterizes the same shape.
  *
  * HOW: dependency-free and DETERMINISTIC by construction —
- *  - the icon is simple geometry (public/icons/icon.svg: a 64x64
+ *  - the icon is simple geometry (public/brand/icon.svg: a 64x64
  *    rounded-rect background + the brand mark), drawn here
  *    pixel-by-pixel with 4x4 supersampling (premultiplied averaging —
  *    clean edges, no anti-alias library);
@@ -36,7 +36,7 @@
  *    screenshot — re-runnable anywhere node runs, in CI or on a
  *    laptop, with zero downloads.
  *
- * USAGE:  npm run icons:generate   (writes public/icons/*.png)
+ * USAGE:  npm run icons:generate   (writes public/brand/*.png)
  * The committed PNGs are the source of truth for the shipped app;
  * re-run only when the SVG geometry changes. src/pwa/icons.test.ts
  * pins the committed artifacts against the manifest list.
@@ -51,7 +51,7 @@ import { fileURLToPath } from 'node:url';
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const OUT_DIR = join(ROOT, 'public', 'icons');
 
-// --- icon geometry — mirrors public/icons/icon.svg (64x64 viewBox) ---
+// --- icon geometry — mirrors public/brand/icon.svg (64x64 viewBox) ---
 const VIEWBOX = 64;
 const CORNER_RADIUS = 12;
 const BG_COLOR = [0x0e, 0x13, 0x1b]; // #0e131b
@@ -59,7 +59,7 @@ const GLYPH_COLOR = [0xf5, 0x9e, 0x0b]; // #f59e0b = var(--accent)
 
 // The brand mark: the SAME path data as src/app/components/BrandMark.tsx
 // (the header logo). KEEP IN SYNC — if the header mark changes, this
-// string and public/icons/icon.svg change with it.
+// string and public/brand/icon.svg change with it.
 const BRAND_PATH_D =
   'M12 2.5c4.7 0 8 3 8 7.2 0 5.9-4.7 10.4-8 11.8' +
   '-3.3-1.4-8-5.9-8-11.8 0-4.2 3.3-7.2 8-7.2z';
@@ -529,7 +529,7 @@ function main() {
     console.error(`icon generation failed (${failures} variant(s))`);
     process.exit(1);
   }
-  console.log(`\n${ICON_VARIANTS.length} icons written to public/icons/`);
+  console.log(`\n${ICON_VARIANTS.length} icons written to public/brand/`);
 }
 
 main();

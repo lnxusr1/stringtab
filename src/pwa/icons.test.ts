@@ -117,7 +117,7 @@ describe('manifest icon set (06 P2 exit: installable on desktop + mobile Safari)
 
 describe('brand path drift guard (review refactor suggestion)', () => {
   // The path data lives in FOUR places: BrandMark.tsx (the header),
-  // the generator's BRAND_PATH_D (the PNGs), public/icons/icon.svg
+  // the generator's BRAND_PATH_D (the PNGs), public/brand/icon.svg
   // (the tab favicon — the file the browser actually loads), and the
   // mockup snapshots (exempt). The guard pins all three live copies:
   // edit one without the others and the suite fails instead of
@@ -141,14 +141,14 @@ describe('brand path drift guard (review refactor suggestion)', () => {
     const genPath = decl
       ? [...decl[1].matchAll(/'([^']+)'/g)].map((m) => m[1]).join('')
       : null;
-    const svg = firstD(read('public/icons/icon.svg'));
+    const svg = firstD(read('public/brand/icon.svg'));
     expect(brand).not.toBeNull();
     expect(genPath).toBe(brand);
     expect(svg).toBe(brand);
   });
 
   it('the glyph color and placement agree across svg, generator and theme', () => {
-    const svg = read('public/icons/icon.svg');
+    const svg = read('public/brand/icon.svg');
     const generator = read('tools/icons/generate-png-icons.mjs');
     const css = read('src/app/app.css');
     const accent = css.match(/--accent:\s*(#[0-9a-f]{6})/)?.[1] ?? null;

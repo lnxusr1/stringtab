@@ -2,7 +2,7 @@
 
 The glue is `vite-plugin-pwa` configured in `vite.config.ts`
 (devOptions enabled so `npm run dev` serves offline); manifest icons
-live in `public/icons/`.
+live in `public/brand/`.
 
 ## Installable-app icons (P2.14 review item 4; 06 P2 exit criterion)
 
@@ -23,7 +23,7 @@ live in `public/icons/`.
   geometry with 4x4 supersampling. Deterministic by construction
   (fixed samples/settings, no timestamps; the script self-checks by
   rendering twice and failing on any difference). Re-run only when
-  `public/icons/icon.svg` geometry changes; the committed PNGs are the
+  `public/brand/icon.svg` geometry changes; the committed PNGs are the
   shipped source of truth.
 
 ## P2.10 wiring (FR-7.1 / FR-7.4 / FR-12.1.2)

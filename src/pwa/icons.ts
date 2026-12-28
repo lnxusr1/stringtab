@@ -28,25 +28,25 @@ export interface ManifestIconEntry {
 
 export const MANIFEST_ICONS: readonly ManifestIconEntry[] = [
   {
-    src: '/icons/icon.svg',
+    src: '/brand/icon.svg',
     sizes: 'any',
     type: 'image/svg+xml',
     purpose: 'any',
   },
   {
-    src: '/icons/icon-192.png',
+    src: '/brand/icon-192.png',
     sizes: '192x192',
     type: 'image/png',
     purpose: 'any',
   },
   {
-    src: '/icons/icon-512.png',
+    src: '/brand/icon-512.png',
     sizes: '512x512',
     type: 'image/png',
     purpose: 'any',
   },
   {
-    src: '/icons/icon-maskable-512.png',
+    src: '/brand/icon-maskable-512.png',
     sizes: '512x512',
     type: 'image/png',
     purpose: 'maskable',
@@ -56,6 +56,6 @@ export const MANIFEST_ICONS: readonly ManifestIconEntry[] = [
 /** iOS Safari (06: "installable on ... mobile Safari"): the opaque
  *  tile icon — index.html links it with rel="apple-touch-icon". */
 export const APPLE_TOUCH_ICON = {
-  href: '/icons/apple-touch-icon-180.png',
+  href: '/brand/apple-touch-icon-180.png',
   sizes: '180x180',
 } as const;
