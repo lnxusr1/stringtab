@@ -327,6 +327,16 @@ function buildMeasures(
       // piled at the last position are not a stack; a genuine
       // last-position stack in a source file stays sequential (the
       // recorded residual — same posture as before chords).
+    //
+    // OWNER REFUTATION (2026-12-27, Ban-AmazingGrace): the residual
+    // is wrong for genuine source stacks — TablEdit shows TWO
+    // strings sounding together at beat 9 (the last eighth) of the
+    // TablEdit m2/m3/m4 (internal 1/2/3). The exclusion therefore
+    // stands only until the parked fractional-onset work item
+    // (the slotAlignedOf half-slot gate + export-position
+    // consistency) lands; at that point this onset condition is
+    // removed and the beat-9 pairs group as stacks (m4's pair
+    // follows automatically once the measure reaches onset mode).
       if (
         previous.position === current.position &&
         onsetOf(current) !== lastPositionOnsetOf(m) &&
